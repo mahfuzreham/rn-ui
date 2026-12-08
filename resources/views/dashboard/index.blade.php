@@ -13,7 +13,7 @@
     <div class="welcome-mark">RN</div>
 </div>
 
-@if (in_array(true, $errors, true))
+@if (in_array(true, $api_errors, true))
     <div class="notice">
         <strong>Some WHMCS data could not be loaded.</strong>
         <span>Check API role permissions for GetClientsProducts, GetClientsDomains, GetInvoices and GetTickets.</span>
