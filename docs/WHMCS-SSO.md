@@ -15,7 +15,7 @@ Generate a random secret locally on the Laravel server:
 php -r 'echo bin2hex(random_bytes(48)), PHP_EOL;'
 ```
 
-Set it in the private Laravel `.env`:
+Enter this secret in the web installer’s SSO Shared Secret field, or set it in the private Laravel `.env`:
 
 ```env
 WHMCS_SSO_SECRET="PASTE_GENERATED_SECRET_HERE"
