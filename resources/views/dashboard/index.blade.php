@@ -7,8 +7,8 @@
 <div class="welcome-row">
     <div>
         <div class="eyebrow">YOUR HOSTING WORKSPACE</div>
-        <h1>Welcome back</h1>
-        <p class="muted">Your ResellNom account overview · Client #{{ $clientId }}</p>
+        <h1>Welcome, {{ trim(($client['firstname'] ?? '').' '.($client['lastname'] ?? '')) ?: 'ResellNom customer' }}</h1>
+        <p class="muted">{{ $client['email'] ?? 'Email not available' }} · Client #{{ $clientId }}</p>
     </div>
     <div class="welcome-mark">RN</div>
 </div>
