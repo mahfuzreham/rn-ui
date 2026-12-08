@@ -1,43 +1,62 @@
 # ResellNom Client Portal
 
-Laravel-based ResellNom-branded client dashboard powered by the existing WHMCS backend.
+Laravel 12 client dashboard foundation for ResellNom, integrated with the existing WHMCS backend.
 
-## Domain architecture
+## Confirmed domains
 
-- **Laravel client portal:** `https://billing.resellnom.com`
-- **WHMCS backend and customer database:** `https://my.resellnom.com`
+- **Laravel custom client portal:** `https://billing.resellnom.com` (Server B)
+- **WHMCS backend and customer database:** `https://my.resellnom.com` (Server A)
 - **WHMCS API:** `https://my.resellnom.com/includes/api.php` (server-side only)
 
-WHMCS remains the source of truth for client accounts, credentials, services, domains, orders, invoices, transactions, support tickets, and Student Discount verification/billing. Laravel is the presentation and integration layer. Do not create a second customer/password database or connect Laravel directly to the WHMCS database.
+WHMCS remains the single source of truth for customer accounts, passwords, services, domains, orders, invoices, payments, support tickets, and Student Discount verification/billing. Laravel is the presentation and integration layer; it must not create a second customer/password database or connect directly to the WHMCS database.
 
-## Project status
+## Included
 
-This repository currently contains the Laravel 12 bootstrap and branded dashboard shell, WHMCS API client foundation, health endpoint, CI workflow, and cPanel deployment guide. Authentication/SSO, live customer data, ordering, payment workflows, support actions, and Student Discount integration remain future milestones and must be implemented and staging-tested before production use.
+- Laravel 12 project foundation
+- ResellNom branded responsive dashboard shell
+- Dark / light / system theme preference
+- Server-side WHMCS API client foundation
+- WHMCS API health endpoint
+- One-time-token protected web installer at `/install`
+- cPanel deployment and installer documentation
+- GitHub Actions PHP syntax checks
 
-## Requirements
+## Install from GitHub
 
-- PHP 8.3+
-- Composer 2
-- MySQL/MariaDB for Laravel-only portal preferences/cache if needed
-- Laravel 12
-- HTTPS on both subdomains
-- WHMCS API credentials with least-privilege role
+Requirements: PHP 8.3+, Composer 2, cURL, OpenSSL, Mbstring, JSON, HTTPS, and cPanel SSH access.
+
+```bash
+cd ~
+git clone https://github.com/mahfuzreham/rn-ui.git resellnom-client-portal
+cd ~/resellnom-client-portal
+composer install --no-dev --prefer-dist --optimize-autoloader
+cp .env.example .env
+php artisan key:generate
+php artisan portal:installer-token
+```
+
+Point `billing.resellnom.com` document root to the project's `public/` directory. Keep the project root and `.env` outside the public document root.
+
+Open `https://billing.resellnom.com/install`, enter the one-time token printed by the Artisan command, and configure the WHMCS API connection. The installer tests WHMCS over verified HTTPS before saving the configuration. Full steps: [docs/INSTALLER.md](docs/INSTALLER.md).
 
 ## Security
 
 - Never commit `.env`, WHMCS API credentials, customer data, Student ID images, private keys, or production backups.
-- WHMCS API calls must be made from Laravel server-side code.
-- Never accept a WHMCS client ID from an untrusted browser parameter; resolve it from the authenticated server-side identity.
-- Validate SSO redirect destinations against the exact WHMCS host.
-- Keep Student ID documents in private storage, never under the public web root.
-- WHMCS remains authoritative for billing and customer records.
+- Keep WHMCS API credentials on the Laravel server only.
+- Use a least-privilege WHMCS API role and restrict it to Server B's static outbound IP where supported.
+- Keep TLS verification enabled.
+- Installer is protected by a one-time token and locks after successful configuration.
+- Do not expose private customer pages until WHMCS-backed authentication and SSO are implemented and tested.
 
-## Planned deployment
+## Current implementation status
 
-The live Laravel document root must point to the Laravel project's `public/` directory. Keep the Laravel project root, `.env`, `storage/`, and `vendor/` outside the document root.
+The installer configures the Laravel portal URL and validates WHMCS API connectivity. The current dashboard is a branded foundation, not yet a complete production customer portal. WHMCS-backed login/SSO, real services/domains/invoice data, order and payment workflows, support actions, and Student Discount UI integration remain implementation milestones and require staging tests against the actual WHMCS version.
 
-Detailed cPanel deployment instructions will be maintained in [docs/DEPLOYMENT-CPANEL.md](docs/DEPLOYMENT-CPANEL.md).
+## Documentation
 
-## License
+- [Architecture](docs/ARCHITECTURE.md)
+- [cPanel deployment](docs/DEPLOYMENT-CPANEL.md)
+- [Web installer](docs/INSTALLER.md)
+- [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
 
 All rights reserved unless a separate license is added by the repository owner.
