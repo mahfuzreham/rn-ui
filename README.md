@@ -58,6 +58,7 @@ The installer configures the Laravel portal URL and validates WHMCS API connecti
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [cPanel deployment](docs/DEPLOYMENT-CPANEL.md)
+- [Update from GitHub on cPanel](docs/UPDATE-CPANEL.md)
 - [Web installer](docs/INSTALLER.md)
 - [WHMCS SSO setup](docs/WHMCS-SSO.md)
 - [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
