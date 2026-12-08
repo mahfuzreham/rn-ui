@@ -1,0 +1,12 @@
+<?php
+
+return [
+    'base_url' => env('WHMCS_BASE_URL', 'https://my.resellnom.com'),
+    'api_url' => env('WHMCS_API_URL', 'https://my.resellnom.com/includes/api.php'),
+    'identifier' => env('WHMCS_IDENTIFIER'),
+    'secret' => env('WHMCS_SECRET'),
+    'verify_ssl' => (bool) env('WHMCS_VERIFY_SSL', true),
+    'timeout' => (int) env('WHMCS_TIMEOUT', 20),
+    'sso_enabled' => (bool) env('WHMCS_SSO_ENABLED', true),
+    'allowed_host' => env('WHMCS_ALLOWED_HOST', 'my.resellnom.com'),
+];
