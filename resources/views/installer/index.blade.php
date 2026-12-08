@@ -72,6 +72,11 @@
             </div>
         </div>
         <p class="hint">The installer tests the API over verified HTTPS before saving credentials to the private Laravel .env file. Credentials are never sent to browser JavaScript.</p>
+        <div class="field">
+            <label for="whmcs_sso_secret">WHMCS ↔ Laravel SSO Shared Secret (minimum 48 characters)</label>
+            <input id="whmcs_sso_secret" name="whmcs_sso_secret" type="password" autocomplete="new-password" minlength="48" required>
+        </div>
+        <p class="hint">Generate a random secret in Terminal with: php -r 'echo bin2hex(random_bytes(48)), PHP_EOL;'. Enter the same secret in the WHMCS hook file's $sharedSecret value. Keep it private.</p>
         <button class="submit" type="submit">Test Connection & Complete Setup</button>
     </form>
     <p class="hint" style="text-align:center">After setup, the installer locks itself. Remove the installer token command access and keep the Laravel project outside the public document root.</p>
