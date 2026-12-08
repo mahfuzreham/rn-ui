@@ -28,4 +28,4 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
       - name: Run automated tests
-        run: php artisan test
+        run: vendor/bin/phpunit
