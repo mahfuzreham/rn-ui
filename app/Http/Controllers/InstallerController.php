@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Throwable;
 
@@ -19,12 +18,10 @@ final class InstallerController
             return redirect()->route('dashboard');
         }
 
-        return view('installer.index', [
-            'checks' => $this->requirements(),
-        ]);
+        return view('installer.index', ['checks' => $this->requirements()]);
     }
 
-    public function install(Request $request): RedirectResponse|View
+    public function install(Request $request): RedirectResponse
     {
         if (is_file(storage_path('app/installed.lock'))) {
             return redirect()->route('dashboard');
@@ -45,12 +42,14 @@ final class InstallerController
             return back()->withErrors(['installer_token' => 'Invalid or expired installer token.']);
         }
 
-        $host = parse_url($validated['whmcs_base_url'], PHP_URL_HOST);
-        if (!is_string($host) || !preg_match('/^[a-z0-9.-]+$/i', $host)) {
-            return back()->withErrors(['whmcs_base_url' => 'Invalid WHMCS hostname.']);
+        $host = strtolower((string) parse_url($validated['whmcs_base_url'], PHP_URL_HOST));
+        $allowedHost = strtolower((string) config('whmcs.allowed_host', 'my.resellnom.com'));
+
+        if ($host !== $allowedHost) {
+            return back()->withErrors(['whmcs_base_url' => 'WHMCS host must be exactly '.$allowedHost.'.']);
         }
 
-        $apiUrl = rtrim($validated['whmcs_base_url'], '/') . '/includes/api.php';
+        $apiUrl = 'https://' . $allowedHost . '/includes/api.php';
 
         try {
             $response = Http::asForm()
@@ -70,20 +69,20 @@ final class InstallerController
 
             if (!is_array($result) || ($result['result'] ?? null) !== 'success') {
                 return back()->withErrors([
-                    'whmcs_identifier' => 'WHMCS API test failed. Check API credentials, role permissions and Server B IP allowlist.',
+                    'whmcs_identifier' => 'WHMCS API test failed. Check credentials, API role permissions and Server B IP allowlist.',
                 ])->withInput($request->except(['installer_token', 'whmcs_secret']));
             }
         } catch (Throwable $exception) {
             report($exception);
             return back()->withErrors([
-                'whmcs_base_url' => 'Could not connect to WHMCS over verified HTTPS. Check the hostname, SSL certificate and outbound firewall.',
+                'whmcs_base_url' => 'Could not connect to WHMCS over verified HTTPS. Check SSL, DNS and outbound firewall.',
             ])->withInput($request->except(['installer_token', 'whmcs_secret']));
         }
 
         $envPath = base_path('.env');
         if (!is_file($envPath) || !is_writable($envPath)) {
             return back()->withErrors([
-                'installer_token' => 'The .env file must exist and be writable by the cPanel account. Create it from .env.example first.',
+                'installer_token' => 'The private .env file must exist and be writable. Copy .env.example to .env from Terminal first.',
             ]);
         }
 
@@ -91,18 +90,18 @@ final class InstallerController
             'APP_ENV' => 'production',
             'APP_DEBUG' => 'false',
             'APP_URL' => $validated['app_url'],
-            'WHMCS_BASE_URL' => rtrim($validated['whmcs_base_url'], '/'),
+            'WHMCS_BASE_URL' => 'https://' . $allowedHost,
             'WHMCS_API_URL' => $apiUrl,
             'WHMCS_IDENTIFIER' => $validated['whmcs_identifier'],
             'WHMCS_SECRET' => $validated['whmcs_secret'],
             'WHMCS_VERIFY_SSL' => 'true',
-            'WHMCS_ALLOWED_HOST' => $host,
+            'WHMCS_ALLOWED_HOST' => $allowedHost,
             'WHMCS_SSO_ENABLED' => 'true',
         ];
 
         $contents = (string) file_get_contents($envPath);
         foreach ($values as $key => $value) {
-            $line = $key . '=' . $this->envValue($value);
+            $line = $key . '="' . str_replace(["\\", '"', "\n", "\r"], ["\\\\", '\\"', '\\n', ''], $value) . '"';
             $pattern = '/^' . preg_quote($key, '/') . '=.*/m';
             if (preg_match($pattern, $contents)) {
                 $contents = preg_replace($pattern, $line, $contents, 1) ?? $contents;
@@ -128,7 +127,7 @@ final class InstallerController
         @chmod(storage_path('app/installed.lock'), 0600);
         @unlink($tokenPath);
 
-        return redirect()->route('dashboard')->with('status', 'ResellNom portal configuration completed. Laravel configuration cache must now be refreshed from cPanel Terminal.');
+        return redirect()->route('dashboard')->with('status', 'Portal configuration saved. Refresh Laravel configuration cache from Terminal.');
     }
 
     private function requirements(): array
@@ -141,12 +140,7 @@ final class InstallerController
             'JSON extension' => extension_loaded('json'),
             'Storage writable' => is_writable(storage_path('app')),
             'Bootstrap cache writable' => is_writable(base_path('bootstrap/cache')),
-            '.env file writable' => is_file(base_path('.env')) && is_writable(base_path('.env')),
+            'Private .env writable' => is_file(base_path('.env')) && is_writable(base_path('.env')),
         ];
-    }
-
-    private function envValue(string $value): string
-    {
-        return '"' . str_replace(["\\", '"', "\n", "\r"], ["\\\\", '\\"', '\\n', ''], $value) . '"';
     }
 }
