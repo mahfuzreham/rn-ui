@@ -33,6 +33,7 @@ final class InstallerController
             'whmcs_base_url' => ['required', 'url', 'starts_with:https://'],
             'whmcs_identifier' => ['required', 'string', 'max:255'],
             'whmcs_secret' => ['required', 'string', 'max:255'],
+            'whmcs_sso_secret' => ['required', 'string', 'min:48', 'max:255'],
         ]);
 
         $tokenPath = storage_path('app/installer.token');
@@ -70,7 +71,7 @@ final class InstallerController
             if (!is_array($result) || ($result['result'] ?? null) !== 'success') {
                 return back()->withErrors([
                     'whmcs_identifier' => 'WHMCS API test failed. Check credentials, API role permissions and Server B IP allowlist.',
-                ])->withInput($request->except(['installer_token', 'whmcs_secret']));
+                ])->withInput($request->except(['installer_token', 'whmcs_secret', 'whmcs_sso_secret']));
             }
         } catch (Throwable $exception) {
             report($exception);
@@ -94,6 +95,7 @@ final class InstallerController
             'WHMCS_API_URL' => $apiUrl,
             'WHMCS_IDENTIFIER' => $validated['whmcs_identifier'],
             'WHMCS_SECRET' => $validated['whmcs_secret'],
+            'WHMCS_SSO_SECRET' => $validated['whmcs_sso_secret'],
             'WHMCS_VERIFY_SSL' => 'true',
             'WHMCS_ALLOWED_HOST' => $allowedHost,
             'WHMCS_SSO_ENABLED' => 'true',
