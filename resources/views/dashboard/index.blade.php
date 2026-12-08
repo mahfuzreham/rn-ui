@@ -7,42 +7,78 @@
 <div class="welcome-row">
     <div>
         <div class="eyebrow">YOUR HOSTING WORKSPACE</div>
-        <h1>Welcome to ResellNom</h1>
-        <p class="muted">A modern place to manage your hosting, domains and billing.</p>
+        <h1>Welcome back</h1>
+        <p class="muted">Your ResellNom account overview · Client #{{ $clientId }}</p>
     </div>
     <div class="welcome-mark">RN</div>
 </div>
 
-<div class="notice">
-    <strong>Portal foundation is ready.</strong>
-    <span>Live customer data will appear after secure WHMCS authentication and API integration are configured.</span>
-</div>
+@if (in_array(true, $errors, true))
+    <div class="notice">
+        <strong>Some WHMCS data could not be loaded.</strong>
+        <span>Check API role permissions for GetClientsProducts, GetClientsDomains, GetInvoices and GetTickets.</span>
+    </div>
+@endif
 
 <div class="section-heading">
-    <div><h2>Account overview</h2><p class="muted">Your key account information in one place.</p></div>
-    <span class="live-pill"><i></i> WHMCS integration</span>
+    <div><h2>Account overview</h2><p class="muted">Live account data retrieved securely from WHMCS.</p></div>
+    <span class="live-pill"><i></i> Connected to {{ $whmcsHost }}</span>
 </div>
 
 <div class="stats-grid">
-    <article class="stat-card"><div class="stat-top"><span>Active services</span><b class="stat-icon">▣</b></div><strong>—</strong><small>Connect WHMCS API to load</small></article>
-    <article class="stat-card"><div class="stat-top"><span>Domains</span><b class="stat-icon">◎</b></div><strong>—</strong><small>Connect WHMCS API to load</small></article>
-    <article class="stat-card"><div class="stat-top"><span>Unpaid invoices</span><b class="stat-icon">▤</b></div><strong>—</strong><small>Connect WHMCS API to load</small></article>
-    <article class="stat-card"><div class="stat-top"><span>Open tickets</span><b class="stat-icon">◇</b></div><strong>—</strong><small>Connect WHMCS API to load</small></article>
+    <article class="stat-card"><div class="stat-top"><span>Active services</span><b class="stat-icon">▣</b></div><strong>{{ $stats['services'] }}</strong><small>From your WHMCS account</small></article>
+    <article class="stat-card"><div class="stat-top"><span>Domains</span><b class="stat-icon">◎</b></div><strong>{{ $stats['domains'] }}</strong><small>Registered domains</small></article>
+    <article class="stat-card"><div class="stat-top"><span>Unpaid invoices</span><b class="stat-icon">▤</b></div><strong>{{ $stats['unpaid_invoices'] }}</strong><small>Awaiting payment</small></article>
+    <article class="stat-card"><div class="stat-top"><span>Open tickets</span><b class="stat-icon">◇</b></div><strong>{{ $stats['open_tickets'] }}</strong><small>Support requests</small></article>
 </div>
 
-<div class="content-grid">
-    <article class="panel">
-        <div class="panel-heading"><div><h2>Getting started</h2><p class="muted">Deployment checklist for your portal.</p></div><span class="panel-icon">↗</span></div>
-        <div class="check-row"><span class="check-number">01</span><div><strong>Deploy Laravel on billing.resellnom.com</strong><small>Point the domain document root to the Laravel public directory.</small></div></div>
-        <div class="check-row"><span class="check-number">02</span><div><strong>Configure WHMCS API on my.resellnom.com</strong><small>Use a restricted API role and HTTPS.</small></div></div>
-        <div class="check-row"><span class="check-number">03</span><div><strong>Enable verified customer authentication</strong><small>Complete the WHMCS identity and SSO flow before showing private data.</small></div></div>
+<div class="data-grid">
+    <article class="panel data-panel" id="services">
+        <div class="panel-heading"><div><h2>My Services</h2><p class="muted">Your hosting products and services</p></div></div>
+        @forelse ($services as $service)
+            <div class="data-row">
+                <div><strong>{{ $service['name'] ?? $service['product'] ?? 'Hosting service' }}</strong><small>{{ $service['domain'] ?? 'Service ID: '.($service['id'] ?? '—') }}</small></div>
+                <span class="status-tag">{{ $service['status'] ?? 'Unknown' }}</span>
+            </div>
+        @empty
+            <p class="empty-state">{{ $errors['services'] ? 'Unable to load services. Check WHMCS API permissions.' : 'No hosting services found.' }}</p>
+        @endforelse
     </article>
-    <article class="panel integration-panel">
-        <div class="panel-heading"><div><h2>Backend connection</h2><p class="muted">Configured integration target</p></div><span class="panel-icon">⌘</span></div>
-        <div class="connection-row"><span>WHMCS host</span><strong>{{ parse_url(config('whmcs.base_url'), PHP_URL_HOST) }}</strong></div>
-        <div class="connection-row"><span>API credentials</span><strong>{{ $whmcsConfigured ? 'Configured' : 'Not configured' }}</strong></div>
-        <div class="connection-row"><span>API visibility</span><strong>Server-side only</strong></div>
-        <div class="security-note">Customer accounts, passwords, services and billing records remain in WHMCS. This Laravel portal does not create duplicate customer accounts.</div>
+
+    <article class="panel data-panel" id="domains">
+        <div class="panel-heading"><div><h2>My Domains</h2><p class="muted">Your registered domains</p></div></div>
+        @forelse ($domains as $domain)
+            <div class="data-row">
+                <div><strong>{{ $domain['domainname'] ?? $domain['domain'] ?? 'Domain' }}</strong><small>Expires: {{ $domain['expirydate'] ?? 'Not available' }}</small></div>
+                <span class="status-tag">{{ $domain['status'] ?? 'Unknown' }}</span>
+            </div>
+        @empty
+            <p class="empty-state">{{ $errors['domains'] ? 'Unable to load domains. Check WHMCS API permissions.' : 'No domains found.' }}</p>
+        @endforelse
+    </article>
+
+    <article class="panel data-panel" id="invoices">
+        <div class="panel-heading"><div><h2>Recent Invoices</h2><p class="muted">Billing records from WHMCS</p></div></div>
+        @forelse ($invoices as $invoice)
+            <div class="data-row">
+                <div><strong>Invoice #{{ $invoice['id'] ?? '—' }}</strong><small>Due: {{ $invoice['duedate'] ?? '—' }} · {{ $invoice['total'] ?? '' }}</small></div>
+                <span class="status-tag">{{ $invoice['status'] ?? 'Unknown' }}</span>
+            </div>
+        @empty
+            <p class="empty-state">{{ $errors['invoices'] ? 'Unable to load invoices. Check WHMCS API permissions.' : 'No invoices found.' }}</p>
+        @endforelse
+    </article>
+
+    <article class="panel data-panel" id="tickets">
+        <div class="panel-heading"><div><h2>Support Tickets</h2><p class="muted">Your latest support requests</p></div></div>
+        @forelse ($tickets as $ticket)
+            <div class="data-row">
+                <div><strong>{{ $ticket['tid'] ?? $ticket['id'] ?? 'Ticket' }} · {{ $ticket['subject'] ?? 'Support request' }}</strong><small>{{ $ticket['lastreply'] ?? '' }}</small></div>
+                <span class="status-tag">{{ $ticket['status'] ?? 'Unknown' }}</span>
+            </div>
+        @empty
+            <p class="empty-state">{{ $errors['tickets'] ? 'Unable to load tickets. Check WHMCS API permissions.' : 'No support tickets found.' }}</p>
+        @endforelse
     </article>
 </div>
 @endsection
