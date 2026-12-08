@@ -18,6 +18,7 @@ final class ClientDashboardService
             throw new \InvalidArgumentException('A verified WHMCS client ID is required.');
         }
 
+        $client = $this->safeCall('GetClientsDetails', ['clientid' => $clientId, 'stats' => false]);
         $products = $this->safeCall('GetClientsProducts', ['clientid' => $clientId]);
         $domains = $this->safeCall('GetClientsDomains', ['clientid' => $clientId]);
         $invoices = $this->safeCall('GetInvoices', ['userid' => $clientId, 'limitnum' => 10]);
@@ -39,6 +40,7 @@ final class ClientDashboardService
         ));
 
         return [
+            'client' => $client ?? [],
             'services' => $productRows,
             'domains' => $domainRows,
             'invoices' => $invoiceRows,
