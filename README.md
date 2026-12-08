@@ -12,7 +12,7 @@ WHMCS remains the source of truth for client accounts, credentials, services, do
 
 ## Project status
 
-This repository is the deployment/bootstrap foundation. The Laravel application source and integration modules are being added in staged commits. Do not point production DNS to this repository until the Laravel public entry point, authentication/SSO, API integration, and release checks are complete.
+This repository currently contains the Laravel 12 bootstrap and branded dashboard shell, WHMCS API client foundation, health endpoint, CI workflow, and cPanel deployment guide. Authentication/SSO, live customer data, ordering, payment workflows, support actions, and Student Discount integration remain future milestones and must be implemented and staging-tested before production use.
 
 ## Requirements
 
