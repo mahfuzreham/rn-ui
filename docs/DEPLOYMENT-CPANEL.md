@@ -131,3 +131,20 @@ Do not move or replace the WHMCS billing cron on Server A.
 ## Current implementation scope
 
 The repository bootstrap includes a branded, responsive client-portal shell, theme switching, WHMCS API client foundation, health endpoint, and deployment documentation. Customer login/SSO, real service/invoice data, ordering, payment workflows, ticket operations, Student Discount UI and billing synchronization are not considered production-ready until implemented and integration-tested against the actual WHMCS installation.
+
+
+## Enable customer SSO and dashboard data
+
+1. Generate a high-entropy shared secret:
+   ```bash
+   php -r 'echo bin2hex(random_bytes(48)), PHP_EOL;'
+   ```
+2. Enter this secret in the web installer.
+3. Copy `whmcs-integration/includes/hooks/resellnom-portal-sso.php` into the WHMCS installation's `includes/hooks/` directory on Server A.
+4. Put the exact same generated secret in the hook's `$sharedSecret` variable.
+5. In WHMCS, configure a dedicated API role with the read permissions required for `GetCurrencies`, `GetClientsProducts`, `GetClientsDomains`, `GetInvoices`, and `GetTickets`.
+6. Restrict API access to Server B's outbound IP where supported.
+7. Refresh Laravel config cache: `php artisan optimize:clear && php artisan optimize`.
+8. Sign in to WHMCS as a test client and use the new ResellNom Dashboard navbar link.
+
+See [WHMCS SSO setup](WHMCS-SSO.md). The dashboard currently reads account data only; order, payment and support write operations are not yet enabled.
