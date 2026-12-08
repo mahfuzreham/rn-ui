@@ -18,16 +18,19 @@
         <div class="nav-label">WORKSPACE</div>
         <nav class="nav-menu" aria-label="Main navigation">
             <a class="nav-link active" href="{{ route('dashboard') }}">Overview</a>
-            <a class="nav-link" href="#" aria-disabled="true">My Services <span class="soon">API pending</span></a>
-            <a class="nav-link" href="#" aria-disabled="true">Domains <span class="soon">API pending</span></a>
-            <a class="nav-link" href="#" aria-disabled="true">Order Hosting <span class="soon">API pending</span></a>
-            <a class="nav-link" href="#" aria-disabled="true">Billing <span class="soon">API pending</span></a>
-            <a class="nav-link" href="#" aria-disabled="true">Support <span class="soon">API pending</span></a>
-            <a class="nav-link" href="#" aria-disabled="true">Student Discount <span class="soon">Addon pending</span></a>
+            <a class="nav-link" href="#services">My Services</a>
+            <a class="nav-link" href="#domains">Domains</a>
+            <a class="nav-link" href="#invoices">Invoices</a>
+            <a class="nav-link" href="#tickets">Support Tickets</a>
+            <a class="nav-link" href="{{ rtrim(config('whmcs.base_url'), '/') }}/cart.php">Order Hosting</a>
         </nav>
         <div class="sidebar-footer">
             <span class="status-dot"></span>
-            WHMCS-powered portal
+            WHMCS Client #{{ session('whmcs_client_id') }}
+            <form method="POST" action="{{ route('logout') }}" style="margin-top:12px">
+                @csrf
+                <button class="theme-toggle" type="submit">Sign out</button>
+            </form>
         </div>
     </aside>
 
@@ -41,6 +44,9 @@
             </div>
         </header>
         <section class="page-content">
+            @if (session('status'))
+                <div class="notice"><strong>Success</strong><span>{{ session('status') }}</span></div>
+            @endif
             @yield('content')
         </section>
         <footer class="footer">© {{ date('Y') }} ResellNom · Customer services powered by WHMCS</footer>
