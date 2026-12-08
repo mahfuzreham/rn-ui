@@ -32,7 +32,19 @@
     <article class="stat-card"><div class="stat-top"><span>Open tickets</span><b class="stat-icon">◇</b></div><strong>{{ $stats['open_tickets'] }}</strong><small>Support requests</small></article>
 </div>
 
-<div class="data-grid">
+
+<article class="panel profile-panel">
+    <div class="panel-heading"><div><h2>Account profile</h2><p class="muted">Customer identity from your WHMCS account</p></div><a class="row-action" href="{{ rtrim(config('whmcs.base_url'), '/') }}/clientarea.php?action=details">Edit profile ↗</a></div>
+    <div class="profile-grid">
+        <div><small>Full name</small><strong>{{ trim(($client['firstname'] ?? '').' '.($client['lastname'] ?? '')) ?: 'Not available' }}</strong></div>
+        <div><small>Email address</small><strong>{{ $client['email'] ?? 'Not available' }}</strong></div>
+        <div><small>Company</small><strong>{{ $client['companyname'] ?? '—' }}</strong></div>
+        <div><small>Phone</small><strong>{{ $client['phonenumber'] ?? '—' }}</strong></div>
+        <div><small>Country</small><strong>{{ $client['country'] ?? '—' }}</strong></div>
+        <div><small>Client ID</small><strong>#{{ $clientId }}</strong></div>
+    </div>
+</article>
+\n<div class="data-grid">
     <article class="panel data-panel" id="services">
         <div class="panel-heading"><div><h2>My Services</h2><p class="muted">Your hosting products and services</p></div></div>
         @forelse ($services as $service)
