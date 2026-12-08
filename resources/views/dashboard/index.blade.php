@@ -37,7 +37,7 @@
         <div class="panel-heading"><div><h2>My Services</h2><p class="muted">Your hosting products and services</p></div></div>
         @forelse ($services as $service)
             <div class="data-row">
-                <div><strong>{{ $service['name'] ?? $service['product'] ?? 'Hosting service' }}</strong><small>{{ $service['domain'] ?? 'Service ID: '.($service['id'] ?? '—') }}</small></div>
+                <div><strong>{{ $service['name'] ?? $service['product'] ?? 'Hosting service' }}</strong><small>{{ $service['domain'] ?? 'Service ID: '.($service['id'] ?? '—') }}</small><a class="row-action" href="{{ rtrim(config('whmcs.base_url'), '/') }}/clientarea.php?action=productdetails&id={{ urlencode((string) ($service['id'] ?? '')) }}">Manage service ↗</a></div>
                 <span class="status-tag">{{ $service['status'] ?? 'Unknown' }}</span>
             </div>
         @empty
@@ -49,7 +49,7 @@
         <div class="panel-heading"><div><h2>My Domains</h2><p class="muted">Your registered domains</p></div></div>
         @forelse ($domains as $domain)
             <div class="data-row">
-                <div><strong>{{ $domain['domainname'] ?? $domain['domain'] ?? 'Domain' }}</strong><small>Expires: {{ $domain['expirydate'] ?? 'Not available' }}</small></div>
+                <div><strong>{{ $domain['domainname'] ?? $domain['domain'] ?? 'Domain' }}</strong><small>Expires: {{ $domain['expirydate'] ?? 'Not available' }}</small><a class="row-action" href="{{ rtrim(config('whmcs.base_url'), '/') }}/clientarea.php?action=domaindetails&id={{ urlencode((string) ($domain['id'] ?? '')) }}">Manage domain ↗</a></div>
                 <span class="status-tag">{{ $domain['status'] ?? 'Unknown' }}</span>
             </div>
         @empty
@@ -61,7 +61,7 @@
         <div class="panel-heading"><div><h2>Recent Invoices</h2><p class="muted">Billing records from WHMCS</p></div></div>
         @forelse ($invoices as $invoice)
             <div class="data-row">
-                <div><strong>Invoice #{{ $invoice['id'] ?? '—' }}</strong><small>Due: {{ $invoice['duedate'] ?? '—' }} · {{ $invoice['total'] ?? '' }}</small></div>
+                <div><strong>Invoice #{{ $invoice['id'] ?? '—' }}</strong><small>Due: {{ $invoice['duedate'] ?? '—' }} · {{ $invoice['total'] ?? '' }}</small><a class="row-action" href="{{ rtrim(config('whmcs.base_url'), '/') }}/viewinvoice.php?id={{ urlencode((string) ($invoice['id'] ?? '')) }}">View invoice ↗</a></div>
                 <span class="status-tag">{{ $invoice['status'] ?? 'Unknown' }}</span>
             </div>
         @empty
@@ -73,7 +73,7 @@
         <div class="panel-heading"><div><h2>Support Tickets</h2><p class="muted">Your latest support requests</p></div></div>
         @forelse ($tickets as $ticket)
             <div class="data-row">
-                <div><strong>{{ $ticket['tid'] ?? $ticket['id'] ?? 'Ticket' }} · {{ $ticket['subject'] ?? 'Support request' }}</strong><small>{{ $ticket['lastreply'] ?? '' }}</small></div>
+                <div><strong>{{ $ticket['tid'] ?? $ticket['id'] ?? 'Ticket' }} · {{ $ticket['subject'] ?? 'Support request' }}</strong><small>{{ $ticket['lastreply'] ?? '' }}</small><a class="row-action" href="{{ rtrim(config('whmcs.base_url'), '/') }}/viewticket.php?tid={{ urlencode((string) ($ticket['tid'] ?? $ticket['id'] ?? '')) }}">Open ticket ↗</a></div>
                 <span class="status-tag">{{ $ticket['status'] ?? 'Unknown' }}</span>
             </div>
         @empty
