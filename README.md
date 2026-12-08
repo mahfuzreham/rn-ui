@@ -16,6 +16,8 @@ WHMCS remains the single source of truth for customer accounts, passwords, servi
 - ResellNom branded responsive dashboard shell
 - Dark / light / system theme preference
 - Server-side WHMCS API client foundation
+- Signed, one-time WHMCS-to-Laravel SSO bridge and hook example
+- Session-protected client dashboard with live services, domains, invoices and tickets
 - WHMCS API health endpoint
 - One-time-token protected web installer at `/install`
 - cPanel deployment and installer documentation
@@ -57,6 +59,7 @@ The installer configures the Laravel portal URL and validates WHMCS API connecti
 - [Architecture](docs/ARCHITECTURE.md)
 - [cPanel deployment](docs/DEPLOYMENT-CPANEL.md)
 - [Web installer](docs/INSTALLER.md)
+- [WHMCS SSO setup](docs/WHMCS-SSO.md)
 - [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
 
 All rights reserved unless a separate license is added by the repository owner.
