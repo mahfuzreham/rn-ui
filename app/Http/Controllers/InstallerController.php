@@ -77,7 +77,7 @@ final class InstallerController
             report($exception);
             return back()->withErrors([
                 'whmcs_base_url' => 'Could not connect to WHMCS over verified HTTPS. Check SSL, DNS and outbound firewall.',
-            ])->withInput($request->except(['installer_token', 'whmcs_secret']));
+            ])->withInput($request->except(['installer_token', 'whmcs_secret', 'whmcs_sso_secret']));
         }
 
         $envPath = base_path('.env');
