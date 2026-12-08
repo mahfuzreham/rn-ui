@@ -21,6 +21,10 @@ jobs:
           find app bootstrap config public routes tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Validate Composer metadata
         run: composer validate --no-check-publish
+      - name: Prepare Laravel writable directories
+        run: |
+          mkdir -p bootstrap/cache storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
+          chmod -R 775 bootstrap/cache storage
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
       - name: Run automated tests
