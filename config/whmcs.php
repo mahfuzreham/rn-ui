@@ -8,5 +8,6 @@ return [
     'verify_ssl' => (bool) env('WHMCS_VERIFY_SSL', true),
     'timeout' => (int) env('WHMCS_TIMEOUT', 20),
     'sso_enabled' => (bool) env('WHMCS_SSO_ENABLED', true),
+    'sso_secret' => env('WHMCS_SSO_SECRET'),
     'allowed_host' => env('WHMCS_ALLOWED_HOST', 'my.resellnom.com'),
 ];
