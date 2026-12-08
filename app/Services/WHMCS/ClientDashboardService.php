@@ -49,7 +49,7 @@ final class ClientDashboardService
                 'unpaid_invoices' => $unpaidInvoices,
                 'open_tickets' => $openTickets,
             ],
-            'errors' => [
+            'api_errors' => [
                 'services' => $products === null,
                 'domains' => $domains === null,
                 'invoices' => $invoices === null,
