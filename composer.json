@@ -2,7 +2,12 @@
   "name": "resellnom/client-portal",
   "type": "project",
   "description": "ResellNom Laravel client portal backed by WHMCS",
-  "keywords": ["resellnom", "laravel", "whmcs", "hosting"],
+  "keywords": [
+    "resellnom",
+    "laravel",
+    "whmcs",
+    "hosting"
+  ],
   "license": "proprietary",
   "require": {
     "php": "^8.3",
@@ -26,7 +31,7 @@
       "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
       "@php artisan package:discover --ansi"
     ],
-    "test": "php artisan test"
+    "test": "vendor/bin/phpunit"
   },
   "config": {
     "optimize-autoloader": true,
