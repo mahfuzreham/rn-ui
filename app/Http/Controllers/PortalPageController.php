@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Services\WHMCS\ClientDashboardService;
+use App\Services\WHMCS\WHMCSClient;
+use Throwable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
