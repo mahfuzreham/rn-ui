@@ -57,5 +57,5 @@ Schedule::call(function (): void {
             ]);
         });
     }
-})->dailyAt('01:30')->withoutOverlapping()->name('billing-recurring-invoices');
+})->dailyAt('01:30')->name('billing-recurring-invoices')->withoutOverlapping();
 
