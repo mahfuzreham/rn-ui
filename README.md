@@ -6,7 +6,7 @@ Standalone Laravel 12 platform for ResellNom. The application owns its customer,
 
 - Laravel 12 / PHP 8.3+
 - MySQL as the platform's own primary database
-- Independent customer and administrator identity stores
+- Separate administrator identity and a single canonical billing customer identity store
 - Platform admin control panel with module registry
 - Encrypted SMTP configuration and test-email workflow
 - Extensible driver architecture for payment gateways, hosting panels, domain registrars and other addons
@@ -15,6 +15,8 @@ Standalone Laravel 12 platform for ResellNom. The application owns its customer,
 ## Current implementation
 
 - Standalone platform admin login backed by `platform_admins`
+- Native customer registration, login, logout and client dashboard backed by `billing_customers`
+- Integration configuration screens for payment gateways, hosting panels and domain registrars; secrets encrypted at rest and integrations default disabled
 - Admin dashboard and module registry
 - Module types: domain registrar, hosting panel, payment gateway, notification and general addon
 - Module registration does not execute arbitrary uploaded PHP; a trusted driver class must be installed and reviewed before activation
@@ -95,4 +97,4 @@ Do not upload database dumps or customer records to GitHub/chat. Never write to 
 
 ## Status
 
-This repository is in active conversion from the former WHMCS-connected portal. The admin foundation and initial standalone schema are being added incrementally. Customer-facing billing workflows, full role/permission management, concrete payment drivers, registrar drivers, cPanel/Plesk provisioning drivers, complete addon migration mappings and end-to-end tests remain implementation work. Do not use it as a production WHMCS replacement until those items are completed and tested.
+This repository is in active conversion from the former WHMCS-connected portal. The admin foundation and initial standalone schema are being added incrementally. Customer-facing order, invoice, payment and service workflows; password recovery and email verification; full role/permission management; executable addon lifecycle; concrete payment drivers; registrar drivers; cPanel/Plesk provisioning drivers; complete addon migration mappings and end-to-end tests remain implementation work. Do not use it as a production WHMCS replacement until those items are completed and tested.
