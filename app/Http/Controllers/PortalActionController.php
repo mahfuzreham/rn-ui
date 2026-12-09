@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Services\WHMCS\WHMCSClient;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\File;
-use Illuminate\View\View;
+use App\\Services\\WHMCS\\WHMCSClient;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Crypt;
+use Illuminate\\Support\\Facades\\File;
+use Illuminate\\View\\View;
 
 final class PortalActionController
 {
@@ -36,7 +36,7 @@ final class PortalActionController
                 }
                 $paymentMethods[$module] = trim((string) ($method['displayname'] ?? $method['name'] ?? $module)) ?: $module;
             }
-        } catch (\Throwable $exception) {
+        } catch (\\Throwable $exception) {
             report($exception);
         }
 
@@ -103,11 +103,22 @@ final class PortalActionController
     public function payInvoice(Request $request, int $invoice): RedirectResponse
     {
         abort_unless($invoice > 0, 404);
-        $data = $this->whmcs->call('GetInvoice', ['invoiceid'=>$invoice]);
-        $record = $data['invoice'] ?? [];
-        abort_unless((int)($record['userid'] ?? 0) === (int)$request->session()->get('whmcs_client_id'), 404);
-        abort_unless(strtolower((string)($record['status'] ?? '')) !== 'paid', 409, 'Invoice is already paid.');
-        return redirect()->away(rtrim(config('whmcs.base_url'), '/').'/viewinvoice.php?id='.$invoice);
+
+        $data = $this->whmcs->call('GetInvoice', ['invoiceid' => $invoice]);
+
+        // WHMCS GetInvoice commonly returns invoice fields at the top level;
+        // retain compatibility with installations that wrap them in "invoice".
+        $record = $data['invoice'] ?? $data;
+        abort_unless(is_array($record), 404);
+
+        $sessionClientId = (int) $request->session()->get('whmcs_client_id');
+        $invoiceClientId = (int) ($record['userid'] ?? 0);
+
+        // Never redirect to a payment page unless ownership is positively verified.
+        abort_unless($sessionClientId > 0 && $invoiceClientId > 0 && $invoiceClientId === $sessionClientId, 404);
+        abort_unless(strtolower((string) ($record['status'] ?? '')) !== 'paid', 409, 'Invoice is already paid.');
+
+        return redirect()->away(rtrim(config('whmcs.base_url'), '/') . '/viewinvoice.php?id=' . $invoice);
     }
 
     public function tickets(): View
@@ -151,6 +162,6 @@ final class PortalActionController
         $path = storage_path('app/portal-settings.enc');
         if (!File::exists($path)) return [];
         try { return json_decode(Crypt::decryptString(File::get($path)), true, 512, JSON_THROW_ON_ERROR) ?: []; }
-        catch (\Throwable) { return []; }
+        catch (\\Throwable) { return []; }
     }
 }
