@@ -61,7 +61,7 @@ final class PlatformAdminController
         return view('platform-admin.dashboard', [
             'counts' => [
                 'admins' => DB::table('platform_admins')->count(),
-                'customers' => DB::table('platform_customers')->count(),
+                'customers' => DB::table('billing_customers')->count(),
                 'modules' => DB::table('platform_modules')->count(),
                 'gateways' => DB::table('platform_payment_gateways')->count(),
                 'panels' => DB::table('platform_hosting_panels')->count(),
