@@ -37,7 +37,6 @@
             @if ($errors->any())<div class="notice"><strong>Please review your input</strong><span>{{ $errors->first() }}</span></div>@endif
             @yield('content')
         </section>
-        <footer class="footer">© {{ date('Y') }} ResellNom · Customer services powered by WHMCS</footer>
     </main>
 </div>
 </body>
