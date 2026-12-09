@@ -1,30 +1,45 @@
 (() => {
     const root = document.documentElement;
-    const key = 'resellnom-theme';
-    const allowed = ['light', 'dark', 'system'];
+    const storageKey = 'resellnom-theme';
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
 
-    const systemTheme = () =>
-        window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-
-    const apply = (preference) => {
-        const selected = allowed.includes(preference) ? preference : 'system';
-        root.dataset.theme = selected === 'system' ? systemTheme() : selected;
-        root.dataset.themePreference = selected;
-        localStorage.setItem(key, selected);
+    const readPreference = () => {
+        try {
+            const saved = localStorage.getItem(storageKey);
+            return saved === 'dark' ? 'dark' : 'light';
+        } catch (_) {
+            return 'light';
+        }
     };
 
-    apply(localStorage.getItem(key) || 'system');
+    const savePreference = (theme) => {
+        try { localStorage.setItem(storageKey, theme); } catch (_) {}
+    };
+
+    const paint = (theme) => {
+        const selected = theme === 'dark' ? 'dark' : 'light';
+        root.dataset.theme = selected;
+        root.style.colorScheme = selected;
+        const button = document.querySelector('[data-theme-toggle]');
+        if (button) {
+            const dark = selected === 'dark';
+            button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+            button.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+            button.innerHTML = dark
+                ? '<span class="theme-toggle-icon" aria-hidden="true">☀</span><span>Light mode</span>'
+                : '<span class="theme-toggle-icon" aria-hidden="true">☾</span><span>Dark mode</span>';
+        }
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', selected === 'dark' ? '#101729' : '#ffffff');
+    };
+
+    paint(readPreference());
 
     document.addEventListener('click', (event) => {
         const button = event.target.closest('[data-theme-toggle]');
         if (!button) return;
-        const current = root.dataset.themePreference || 'system';
-        const next = current === 'dark' ? 'light' : current === 'light' ? 'system' : 'dark';
-        apply(next);
-        button.setAttribute('aria-label', 'Theme: ' + next + '. Change theme');
-    });
-
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-        if ((root.dataset.themePreference || 'system') === 'system') apply('system');
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        savePreference(next);
+        paint(next);
     });
 })();
