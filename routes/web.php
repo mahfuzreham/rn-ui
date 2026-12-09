@@ -18,6 +18,7 @@ Route::prefix('client')->name('customer.')->group(function (): void {
     Route::post('/register', [CustomerAuthController::class, 'store'])->middleware('throttle:3,1')->name('store');
     Route::get('/', [CustomerAuthController::class, 'dashboard'])->name('dashboard');
     Route::get('/catalog', [BillingController::class, 'catalog'])->name('catalog');
+    Route::post('/domain-check', [BillingController::class, 'checkDomainAvailability'])->middleware('throttle:10,1')->name('domain-check');
     Route::post('/order/{product}', [BillingController::class, 'order'])->middleware('throttle:10,1')->name('order');
     Route::post('/invoices/{invoice}/bkash', [PaymentController::class, 'checkout'])->middleware('throttle:5,1')->name('payments.bkash');
     Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
