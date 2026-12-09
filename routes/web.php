@@ -4,6 +4,7 @@ use App\Http\Controllers\PlatformAdminController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ServiceController;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/products', [BillingController::class, 'products'])->name('products');
         Route::post('/products', [BillingController::class, 'storeProduct'])->middleware('throttle:10,1')->name('products.store');
         Route::get('/orders', [BillingController::class, 'orders'])->name('orders');
+        Route::get('/services', [ServiceController::class, 'index'])->name('services');
+        Route::post('/services/{service}/provision-cpanel', [ServiceController::class, 'provisionCpanel'])->middleware('throttle:5,1')->name('services.provision-cpanel');
         Route::post('/orders/{order}/manual-payment', [BillingController::class, 'recordManualPayment'])->middleware('throttle:5,1')->name('orders.manual-payment');
         Route::post('/modules', [PlatformAdminController::class, 'storeModule'])->middleware('throttle:10,1')->name('modules.store');
         Route::post('/modules/{module}/toggle', [PlatformAdminController::class, 'toggleModule'])->middleware('throttle:10,1')->name('modules.toggle');
