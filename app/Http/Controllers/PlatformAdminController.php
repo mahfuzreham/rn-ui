@@ -213,7 +213,10 @@ final class PlatformAdminController
         abort_unless($record, 404);
         try {
             $credentials = $record->credentials_encrypted ? json_decode(Crypt::decryptString($record->credentials_encrypted), true, 512, JSON_THROW_ON_ERROR) : [];
-            if ($type === 'gateway' && $record->driver === \\App\\Modules\\Payments\\BkashTokenizedCheckoutDriver::class) {
+            if ($type === 'gateway' && $record->driver === \\App\\Modules\\Payments\\ShurjoPayV2Driver::class) {
+                $driver = new \\App\\Modules\\Payments\\ShurjoPayV2Driver((string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''), (string) ($credentials['prefix'] ?? ''), (bool) $record->test_mode);
+                $driver->testConnection();
+            } elseif ($type === 'gateway' && $record->driver === \\App\\Modules\\Payments\\BkashTokenizedCheckoutDriver::class) {
                 $driver = new \\App\\Modules\\Payments\\BkashTokenizedCheckoutDriver((string) ($credentials['app_key'] ?? ''), (string) ($credentials['app_secret'] ?? ''), (string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''), (bool) $record->test_mode);
                 $driver->testConnection();
             } elseif ($type === 'panel' && $record->driver === \\App\\Modules\\Hosting\\CpanelWhmDriver::class) {
