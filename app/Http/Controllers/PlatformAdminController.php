@@ -166,6 +166,42 @@ final class PlatformAdminController
         }
     }
 
+
+    public function integrations(): View
+    {
+        return view('platform-admin.integrations', [
+            'gateways' => DB::table('platform_payment_gateways')->orderBy('display_name')->get(),
+            'panels' => DB::table('platform_hosting_panels')->orderBy('display_name')->get(),
+            'registrars' => DB::table('platform_domain_registrars')->orderBy('display_name')->get(),
+        ]);
+    }
+
+    public function saveIntegration(Request $request, string $type): RedirectResponse
+    {
+        abort_unless(in_array($type, ['gateway', 'panel', 'registrar'], true), 404);
+        $data = $request->validate([
+            'key' => ['required', 'alpha_dash', 'max:100'],
+            'display_name' => ['required', 'string', 'max:150'],
+            'driver' => ['required', 'string', 'max:100'],
+            'base_url' => ['nullable', 'url', 'max:500'],
+            'credentials' => ['nullable', 'array'],
+            'test_mode' => ['nullable', 'boolean'],
+        ]);
+        $table = match ($type) { 'gateway' => 'platform_payment_gateways', 'panel' => 'platform_hosting_panels', default => 'platform_domain_registrars' };
+        $keyColumn = match ($type) { 'gateway' => 'gateway_key', 'panel' => 'panel_key', default => 'registrar_key' };
+        $existing = DB::table($table)->where($keyColumn, $data['key'])->first();
+        $credentials = isset($data['credentials']) ? Crypt::encryptString(json_encode($data['credentials'], JSON_THROW_ON_ERROR)) : ($existing->credentials_encrypted ?? null);
+        $payload = ['display_name' => $data['display_name'], 'driver' => $data['driver'], 'credentials_encrypted' => $credentials, 'enabled' => false, 'updated_at' => now()];
+        if ($type === 'panel') $payload['base_url'] = $data['base_url'] ?? null;
+        if ($type === 'gateway') {
+            $payload['test_mode'] = (bool) ($data['test_mode'] ?? true);
+            $payload['supported_currencies'] = json_encode(['BDT', 'USD']);
+        }
+        if ($existing) DB::table($table)->where($keyColumn, $data['key'])->update($payload);
+        else DB::table($table)->insert([$keyColumn => $data['key'], ...$payload, 'created_at' => now()]);
+        return back()->with('status', ucfirst($type).' saved disabled. Install and test its provider driver before enabling.');
+    }
+
     public function logout(Request $request): RedirectResponse
     {
         $request->session()->forget('platform_admin_id');
