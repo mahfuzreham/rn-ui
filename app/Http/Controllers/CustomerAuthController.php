@@ -95,6 +95,12 @@ final class CustomerAuthController
     {
         $user = is_array($payload) ? ($payload['data'] ?? null) : null;
         $email = is_array($user) ? (string) ($user['email'] ?? '') : '';
+        $associatedClients = is_array($user) && is_array($user['clients'] ?? null) ? $user['clients'] : [];
+
+        // Until the portal has a client-account picker, fail closed for users with zero or multiple linked WHMCS clients.
+        if (count($associatedClients) !== 1) {
+            return redirect()->route('login')->withErrors(['login' => 'This WHMCS user must have exactly one linked client account for portal login. Contact support if you manage multiple client accounts.']);
+        }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return redirect()->route('login')->withErrors(['login' => 'WHMCS did not return a verified customer identity.']);
