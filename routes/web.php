@@ -45,7 +45,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::post('/login', [PortalAdminController::class, 'authenticate'])->middleware('throttle:5,1')->name('authenticate');
     Route::middleware(EnsurePortalAdmin::class)->group(function (): void {
         Route::get('/settings', [PortalAdminController::class, 'settings'])->name('settings');
-        Route::post('/settings', [PortalAdminController::class, 'save'])->middleware('throttle:5,1')->name('settings.save');
+        Route::post('/settings/integration', [PortalAdminController::class, 'saveIntegration'])->middleware('throttle:5,1')->name('settings.integration');\n        Route::post('/settings/test-integration', [PortalAdminController::class, 'testIntegration'])->middleware('throttle:3,1')->name('settings.test-integration');\n        Route::post('/settings/features', [PortalAdminController::class, 'saveFeatures'])->middleware('throttle:5,1')->name('settings.features');\n        Route::post('/promotions', [PortalAdminController::class, 'savePromotion'])->middleware('throttle:5,1')->name('promotions.store');\n        Route::delete('/promotions/{promotion}', [PortalAdminController::class, 'deletePromotion'])->name('promotions.delete');
         Route::post('/logout', [PortalAdminController::class, 'logout'])->name('logout');
     });
 });
