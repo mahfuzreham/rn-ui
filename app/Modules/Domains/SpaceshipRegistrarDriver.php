@@ -33,6 +33,11 @@ final class SpaceshipRegistrarDriver implements DomainRegistrarDriver
         return ['success' => true, 'http_status' => $response->status(), 'operation_id' => $response->header('spaceship-async-operationid'), 'data' => $response->json() ?? []];
     }
 
+    public function testConnection(): array
+    {
+        return $this->request('GET', '/api/v1/domains', ['take' => 1, 'skip' => 0]);
+    }
+
     public function checkAvailability(string $domain, array $options = []): array
     {
         $this->validateDomain($domain);
