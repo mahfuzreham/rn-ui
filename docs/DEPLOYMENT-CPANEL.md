@@ -23,26 +23,23 @@ WHMCS remains the single source of truth for customers, passwords, services, dom
 1. Point the `billing` DNS record to Server B's IP.
 2. Keep `my.resellnom.com` pointed to Server A.
 3. Install SSL on both hosts.
-4. Set the document root of `billing.resellnom.com` to the Laravel project's `public/` directory.
 
-Example layout (replace CPANELUSER):
+**Preferred setup:** set the `billing.resellnom.com` document root to the Laravel project's `public/` directory. Keep the application root and secrets outside the public document root.
+
+**cPanel Main Domain fallback:** some cPanel accounts do not allow changing the Main Domain document root from `public_html`. If the domain must use `public_html` as its document root, this repository now includes a root `index.php` and root `.htaccess` designed for that layout. Keep the entire Laravel project in `public_html`, deploy these two root files, and retain the `public/` directory for static assets. The root `.htaccess` blocks direct web access to Laravel source/runtime directories and common project files, then routes application URLs through the root front controller. **This fallback is less isolated than keeping the Laravel application outside the web root.** Verify that `.env`, `vendor/`, `storage/`, `app/`, and `bootstrap/` return 403/404 and that the installer/login pages work before going live.
+
+Example fallback layout:
 
 ```text
-/home/CPANELUSER/
-  resellnom-client-portal/   # Laravel application root, private
-    app/
-    bootstrap/
-    config/
-    database/
-    resources/
-    routes/
-    storage/
-    vendor/
-    .env
-    public/                  # document root for billing.resellnom.com
+/home/CPANELUSER/public_html/   # cPanel Main Domain document root
+  app/ bootstrap/ config/ database/ resources/ routes/ storage/ vendor/
+  .env
+  index.php                     # root Laravel front controller
+  .htaccess                     # root security + rewrite rules
+  public/                       # public CSS/JS assets and standard public entry point
 ```
 
-Never put the Laravel project root, `.env`, `storage/`, or `vendor/` under a public document root.
+Never remove the root security `.htaccess` or replace it with the contents of `public/.htaccess` in this fallback layout.
 
 ## Install
 
@@ -118,9 +115,9 @@ Do not move or replace the WHMCS billing cron on Server A.
 - [ ] DNS for billing.resellnom.com points to Server B
 - [ ] my.resellnom.com remains on Server A
 - [ ] SSL valid on both hosts
-- [ ] billing document root points to Laravel public/
+- [ ] billing document root uses Laravel public/ or the documented cPanel Main Domain fallback
 - [ ] APP_DEBUG=false
-- [ ] .env not web-accessible
+- [ ] .env and private Laravel directories are not web-accessible
 - [ ] WHMCS API credential stored only on Server B
 - [ ] API role has least privilege
 - [ ] API source IP restriction configured
@@ -131,7 +128,6 @@ Do not move or replace the WHMCS billing cron on Server A.
 ## Current implementation scope
 
 The repository bootstrap includes a branded, responsive client-portal shell, theme switching, WHMCS API client foundation, health endpoint, and deployment documentation. Customer login/SSO, real service/invoice data, ordering, payment workflows, ticket operations, Student Discount UI and billing synchronization are not considered production-ready until implemented and integration-tested against the actual WHMCS installation.
-
 
 ## Enable customer SSO and dashboard data
 
