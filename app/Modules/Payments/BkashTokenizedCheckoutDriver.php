@@ -46,6 +46,11 @@ final class BkashTokenizedCheckoutDriver implements PaymentGatewayDriver
         });
     }
 
+    public function testConnection(): bool
+    {
+        return $this->token() !== '';
+    }
+
     private function api(string $path, array $payload): array
     {
         $response = Http::timeout(30)->connectTimeout(8)->withHeaders([
@@ -87,7 +92,11 @@ final class BkashTokenizedCheckoutDriver implements PaymentGatewayDriver
     {
         $paymentId = (string) ($payload['paymentID'] ?? '');
         if ($paymentId === '') throw new RuntimeException('Missing bKash paymentID in callback.');
-        $executed = $this->api('/tokenized/checkout/execute', ['paymentID' => $paymentId]);
+        try {
+            $executed = $this->api('/tokenized/checkout/execute', ['paymentID' => $paymentId]);
+        } catch (\\Throwable $exception) {
+            $executed = [];
+        }
         if (($executed['transactionStatus'] ?? '') !== 'Completed') {
             $status = $this->fetchTransaction($paymentId);
             if (($status['status'] ?? '') !== 'Completed') throw new RuntimeException('bKash has not confirmed this payment as completed.');
