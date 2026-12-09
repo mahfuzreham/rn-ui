@@ -59,10 +59,10 @@
                     @endforeach
                 </div>
                 <p class="hint">All requirements must pass. If a check fails, fix the PHP extension, folder permission or .env issue in cPanel Terminal, then refresh this page.</p>
-                <div class="field" style="margin-top:22px">
-                    <label for="installer_token">One-time installer token <span class="required">*</span></label>
-                    <input id="installer_token" name="installer_token" type="password" autocomplete="off" required>
-                    <span class="help">Generate from the project root using <code>php artisan portal:installer-token</code>. Keep this token private.</span>
+                <div class="info" style="margin-top:22px">
+                    <strong>Ready to configure your portal?</strong>
+                    <p>Continue to connect your WHMCS API. Installation is available only until setup is completed; after a successful installation, the installer is locked automatically.</p>
+                    <p>For security, complete setup over HTTPS and do not share your WHMCS API credentials or SSO secret.</p>
                 </div>
                 <div class="actions"><span></span><button class="btn btn-primary" type="button" data-next>Continue <span aria-hidden="true">→</span></button></div>
             </section>
