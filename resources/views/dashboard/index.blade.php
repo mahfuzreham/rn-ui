@@ -1,100 +1,64 @@
 @extends('layouts.app')
-
-@section('title', 'Overview')
-@section('breadcrumb', 'Overview')
-
+@section('title','Dashboard')
+@section('breadcrumb','Dashboard')
 @section('content')
 @php
     $customerName = trim(($client['firstname'] ?? '').' '.($client['lastname'] ?? ''));
+    $firstName = $client['firstname'] ?? ($customerName ?: 'there');
     $hasSyncIssue = in_array(true, $api_errors ?? [], true);
+    $upcoming = collect($services)->filter(fn($item) => !empty($item['nextduedate']))->sortBy('nextduedate')->take(3);
 @endphp
-<div class="dashboard-welcome">
-    <div>
-        <div class="eyebrow">YOUR HOSTING WORKSPACE</div>
-        <h1>Welcome{{ $customerName !== '' ? ', '.e($customerName) : ' back' }}</h1>
-        <p class="muted">{{ $client['email'] ?? 'Manage your hosting, domains and account from one place.' }}</p>
+<section class="welcome-banner">
+    <div class="welcome-copy">
+        <span class="welcome-kicker">YOUR HOSTING WORKSPACE</span>
+        <h1>Welcome back,<br>{{ $customerName !== '' ? $customerName : 'ResellNom customer' }} <span>👋</span></h1>
+        <p>Manage your hosting, domains, invoices and support<br class="desktop-only"> from a single place.</p>
+        <div class="welcome-actions"><a class="primary-button" href="{{ route('orders') }}">Order New Service <span>→</span></a><a class="secondary-button" href="{{ route('tickets.create') }}">Open Support Ticket</a></div>
     </div>
-    <div class="welcome-mark" aria-hidden="true">R</div>
-</div>
-
-@if ($hasSyncIssue)
-    <div class="notice notice-soft">
-        <strong>Some account information is temporarily unavailable.</strong>
-        <span>Please refresh this page shortly. If the issue continues, our support team will be happy to help.</span>
-    </div>
+    <div class="welcome-art" aria-hidden="true"><img src="{{ asset('images/hosting-servers.svg') }}" alt=""></div>
+</section>
+@if($hasSyncIssue)
+    <div class="notice notice-soft"><strong>Some account information could not be loaded.</strong><span>Please refresh shortly. If the issue continues, contact our support team.</span></div>
 @endif
-
-<div class="section-heading dashboard-section-heading">
-    <div><h2>Account overview</h2><p class="muted">A quick look at your services and account activity.</p></div>
-    <span class="live-pill"><i></i> {{ $hasSyncIssue ? 'Account sync pending' : 'Account connected' }}</span>
-</div>
-
-<div class="stats-grid">
-    <a class="stat-card stat-card-link" href="{{ route('services') }}"><div class="stat-top"><span>Active services</span><b class="stat-icon">▤</b></div><strong>{{ $stats['services'] }}</strong><small>Your hosting products</small></a>
-    <a class="stat-card stat-card-link" href="{{ route('domains') }}"><div class="stat-top"><span>Domains</span><b class="stat-icon">◎</b></div><strong>{{ $stats['domains'] }}</strong><small>Registered domains</small></a>
-    <a class="stat-card stat-card-link" href="{{ route('invoices') }}"><div class="stat-top"><span>Unpaid invoices</span><b class="stat-icon">▧</b></div><strong>{{ $stats['unpaid_invoices'] }}</strong><small>Awaiting payment</small></a>
-    <a class="stat-card stat-card-link" href="{{ route('support.index') }}"><div class="stat-top"><span>Open tickets</span><b class="stat-icon">◌</b></div><strong>{{ $stats['open_tickets'] }}</strong><small>Support requests</small></a>
-</div>
-
-<article class="panel profile-panel dashboard-profile">
-    <div class="panel-heading"><div><h2>Account details</h2><p class="muted">Your contact and profile information</p></div></div>
-    <div class="profile-grid">
-        <div><small>Full name</small><strong>{{ $customerName !== '' ? $customerName : 'Not available' }}</strong></div>
-        <div><small>Email address</small><strong>{{ $client['email'] ?? 'Not available' }}</strong></div>
-        <div><small>Company</small><strong>{{ $client['companyname'] ?? '—' }}</strong></div>
-        <div><small>Phone</small><strong>{{ $client['phonenumber'] ?? '—' }}</strong></div>
-        <div><small>Country</small><strong>{{ $client['country'] ?? '—' }}</strong></div>
-        <div><small>Account reference</small><strong>#{{ $clientId }}</strong></div>
-    </div>
-</article>
-
-<div class="data-grid dashboard-lists">
+<section class="stats-grid dashboard-stats">
+    <a class="stat-card stat-card-link" href="{{ route('services') }}"><div class="stat-top"><span class="stat-icon stat-blue">▤</span></div><strong>{{ $stats['services'] }}</strong><small>Active Services</small></a>
+    <a class="stat-card stat-card-link" href="{{ route('domains') }}"><div class="stat-top"><span class="stat-icon stat-cyan">◎</span></div><strong>{{ $stats['domains'] }}</strong><small>Domains</small></a>
+    <a class="stat-card stat-card-link" href="{{ route('invoices') }}"><div class="stat-top"><span class="stat-icon stat-red">▧</span></div><strong>{{ $stats['unpaid_invoices'] }}</strong><small>Unpaid Invoice</small></a>
+    <a class="stat-card stat-card-link" href="{{ route('support.index') }}"><div class="stat-top"><span class="stat-icon stat-purple">♧</span></div><strong>{{ $stats['open_tickets'] }}</strong><small>Open Tickets</small></a>
+</section>
+<div class="dashboard-columns">
     <article class="panel data-panel">
-        <div class="panel-heading"><div><h2>My services</h2><p class="muted">Your hosting products and services</p></div><a class="row-action" href="{{ route('services') }}">View all →</a></div>
-        @forelse ($services as $service)
-            <div class="data-row">
-                <div><strong>{{ $service['name'] ?? $service['product'] ?? 'Hosting service' }}</strong><small>{{ $service['domain'] ?? 'Service #'.($service['id'] ?? '—') }}</small><a class="row-action" href="{{ route('services.show', ['service' => (int)($service['id'] ?? $service['serviceid'] ?? 0)]) }}">View details →</a></div>
+        <div class="panel-heading"><h2>▤ &nbsp;Your Active Services</h2><a class="row-action" href="{{ route('services') }}">View All →</a></div>
+        @forelse($services->take(4) as $service)
+            <div class="data-row dashboard-service-row">
+                <span class="service-mini-icon">▤</span>
+                <div><strong>{{ $service['name'] ?? $service['product'] ?? 'Hosting service' }}</strong><small>{{ $service['domain'] ?? 'Service #'.($service['id'] ?? '—') }}</small></div>
                 <span class="status-tag {{ strtolower($service['status'] ?? '') }}">{{ $service['status'] ?? 'Unknown' }}</span>
+                <a class="row-chevron" href="{{ route('services.show',['service'=>(int)($service['id'] ?? $service['serviceid'] ?? 0)]) }}">›</a>
             </div>
         @empty
-            <p class="empty-state">{{ ($api_errors['services'] ?? false) ? 'Service information is temporarily unavailable.' : 'No hosting services found.' }}</p>
+            <p class="empty-state">{{ ($api_errors['services'] ?? false) ? 'Service information is temporarily unavailable.' : 'No active services yet.' }}</p>
         @endforelse
     </article>
-
     <article class="panel data-panel">
-        <div class="panel-heading"><div><h2>My domains</h2><p class="muted">Your registered domains</p></div><a class="row-action" href="{{ route('domains') }}">View all →</a></div>
-        @forelse ($domains as $domain)
-            <div class="data-row">
-                <div><strong>{{ $domain['domainname'] ?? $domain['domain'] ?? 'Domain' }}</strong><small>Expires: {{ $domain['expirydate'] ?? 'Not available' }}</small></div>
-                <span class="status-tag {{ strtolower($domain['status'] ?? '') }}">{{ $domain['status'] ?? 'Unknown' }}</span>
+        <div class="panel-heading"><h2>◷ &nbsp;Upcoming Renewals</h2><a class="row-action" href="{{ route('services') }}">View All →</a></div>
+        @forelse($upcoming as $service)
+            @php
+                try { $renewalDays = now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($service['nextduedate'])->startOfDay(), false); } catch (\Throwable $e) { $renewalDays = null; }
+            @endphp
+            <div class="data-row dashboard-renewal-row">
+                <span class="service-mini-icon">◎</span>
+                <div><strong>{{ $service['domain'] ?? $service['name'] ?? 'Service renewal' }}</strong><small>Renews on {{ $service['nextduedate'] }}</small></div>
+                @if($renewalDays !== null)<span class="renewal-pill">{{ max(0,$renewalDays) }} days</span>@endif
             </div>
         @empty
-            <p class="empty-state">{{ ($api_errors['domains'] ?? false) ? 'Domain information is temporarily unavailable.' : 'No domains found.' }}</p>
+            <p class="empty-state">No upcoming renewals to show.</p>
         @endforelse
-    </article>
-
-    <article class="panel data-panel">
-        <div class="panel-heading"><div><h2>Recent invoices</h2><p class="muted">Your billing history</p></div><a class="row-action" href="{{ route('invoices') }}">View all →</a></div>
-        @forelse ($invoices as $invoice)
-            <div class="data-row">
-                <div><strong>Invoice #{{ $invoice['id'] ?? '—' }}</strong><small>Due: {{ $invoice['duedate'] ?? '—' }} · {{ $invoice['total'] ?? '' }}</small><a class="row-action" href="{{ route('invoices.pay', ['invoice' => (int)($invoice['id'] ?? 0)]) }}">View invoice →</a></div>
-                <span class="status-tag {{ strtolower($invoice['status'] ?? '') }}">{{ $invoice['status'] ?? 'Unknown' }}</span>
-            </div>
-        @empty
-            <p class="empty-state">{{ ($api_errors['invoices'] ?? false) ? 'Billing information is temporarily unavailable.' : 'No invoices found.' }}</p>
-        @endforelse
-    </article>
-
-    <article class="panel data-panel">
-        <div class="panel-heading"><div><h2>Support tickets</h2><p class="muted">Your latest support conversations</p></div><a class="row-action" href="{{ route('tickets.create') }}">New ticket +</a></div>
-        @forelse ($tickets as $ticket)
-            <div class="data-row">
-                <div><strong>{{ $ticket['tid'] ?? $ticket['id'] ?? 'Ticket' }} · {{ $ticket['subject'] ?? 'Support request' }}</strong><small>{{ $ticket['lastreply'] ?? '' }}</small><a class="row-action" href="{{ route('tickets.show', ['ticket' => (int)($ticket['tid'] ?? $ticket['id'] ?? 0)]) }}">View conversation →</a></div>
-                <span class="status-tag {{ strtolower($ticket['status'] ?? '') }}">{{ $ticket['status'] ?? 'Unknown' }}</span>
-            </div>
-        @empty
-            <p class="empty-state">{{ ($api_errors['tickets'] ?? false) ? 'Support information is temporarily unavailable.' : 'No support tickets found.' }}</p>
-        @endforelse
+        @if($upcoming->isEmpty() && count($domains))
+            @foreach(collect($domains)->take(2) as $domain)
+                <div class="data-row dashboard-renewal-row"><span class="service-mini-icon">◎</span><div><strong>{{ $domain['domainname'] ?? $domain['domain'] ?? 'Domain' }}</strong><small>Renews on {{ $domain['nextduedate'] ?? $domain['expirydate'] ?? '—' }}</small></div></div>
+            @endforeach
+        @endif
     </article>
 </div>
 @endsection
