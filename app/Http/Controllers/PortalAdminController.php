@@ -160,7 +160,7 @@ final class PortalAdminController
         $encrypted = Crypt::encryptString(json_encode($settings, JSON_THROW_ON_ERROR));
         if (File::put($temporary, $encrypted, true) === false || !@chmod($temporary, 0600) || !@rename($temporary, $path)) {
             @unlink($temporary);
-            throw new \\RuntimeException('Unable to safely persist encrypted portal settings.');
+            throw new \RuntimeException('Unable to safely persist encrypted portal settings.');
         }
         @chmod($path, 0600);
     }
