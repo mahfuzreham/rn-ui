@@ -17,12 +17,14 @@
             <img src="{{ asset('images/resellnom-mark.svg') }}" alt="" class="brand-symbol">
             <span class="brand-word">resell<span>nom</span></span>
         </a>
-        <div class="nav-label">YOUR ACCOUNT</div>
+        <div class="nav-label">MENU</div>
         <nav class="nav-menu" aria-label="Main navigation">
             <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="nav-icon">⌂</span><span>Overview</span></a>
             <a class="nav-link {{ request()->routeIs('services') ? 'active' : '' }}" href="{{ route('services') }}"><span class="nav-icon">▤</span><span>Services</span></a>
             <a class="nav-link {{ request()->routeIs('domains') ? 'active' : '' }}" href="{{ route('domains') }}"><span class="nav-icon">◎</span><span>Domains</span></a>
-            <a class="nav-link {{ request()->routeIs('invoices') ? 'active' : '' }}" href="{{ route('invoices') }}"><span class="nav-icon">▧</span><span>Invoices</span></a>
+            <div class="nav-label nav-section-label">BILLING</div>
+            <a class="nav-link {{ request()->routeIs('invoices') ? 'active' : '' }}" href="{{ route('invoices') }}"><span class="nav-icon">▧</span><span>My invoices</span></a>
+            <div class="nav-label nav-section-label">SUPPORT</div>
             <a class="nav-link {{ request()->routeIs('support.*') || request()->routeIs('tickets.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><span class="nav-icon">◌</span><span>Support</span></a>
             <a class="nav-link {{ request()->routeIs('orders') ? 'active' : '' }}" href="{{ route('orders') }}"><span class="nav-icon">＋</span><span>Order services</span></a>
             <a class="nav-link {{ request()->routeIs('student-discount') ? 'active' : '' }}" href="{{ route('student-discount') }}"><span class="nav-icon">◇</span><span>Student discount</span></a>
