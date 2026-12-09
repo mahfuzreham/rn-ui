@@ -15,7 +15,7 @@
         .layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}.side,.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.side{padding:22px;position:sticky;top:20px}.side h3{font-size:13px;margin:0 0 18px}.steps{list-style:none;padding:0;margin:0}.steps li{display:flex;gap:12px;align-items:flex-start;padding:0 0 22px;position:relative;color:#8993a5;font-size:12px}.steps li:not(:last-child):before{content:"";position:absolute;left:14px;top:30px;height:calc(100% - 20px);width:1px;background:var(--line)}.num{width:29px;height:29px;flex:none;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:800;background:#fff}.steps li.active{color:var(--ink);font-weight:750}.steps li.active .num{background:var(--brand);border-color:var(--brand);color:#fff}.steps li.done .num{background:#e7f6ef;border-color:#c8ead9;color:var(--green)}.steps strong{display:block;font-size:12px;margin:4px 0 2px}.steps small{font-weight:400;color:var(--muted);font-size:11px}.side-note{border-top:1px solid var(--line);padding-top:16px;margin-top:2px;color:var(--muted);font-size:11px}
         .panel{padding:28px}.panel-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}.panel-head h2{font-size:18px;margin:0 0 4px}.panel-head p{margin:0;color:var(--muted);font-size:12px}.step-tag{white-space:nowrap;border-radius:20px;background:#fff1eb;color:var(--brand-dark);font-weight:800;padding:6px 10px;font-size:11px}
         .checks{display:grid;grid-template-columns:1fr 1fr;gap:9px}.check{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:12px;gap:10px}.state{font-size:10px;font-weight:900;letter-spacing:.4px}.pass{color:var(--green)}.fail{color:var(--red)}.hint{font-size:11px;color:var(--muted);margin:12px 0 0}
-        .api-check-wrap{margin:18px 0 16px}.api-check-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.api-check-status{font-size:12px;color:var(--muted);flex:1;min-width:220px}.api-check-status.is-loading{color:#9a6415}.api-check-status.is-error{color:var(--red)}.api-check-status.is-success{color:var(--green)}.api-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.api-result{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}.api-result-icon{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#f1f3f7;color:#647084}.api-result.pass{border-color:#cdebdc;background:#f7fcf9}.api-result.pass .api-result-icon{background:#e2f5eb;color:var(--green)}.api-result.fail{border-color:#f0d0d2;background:#fffafa}.api-result.fail .api-result-icon{background:#fdebed;color:var(--red)}.api-result.error{border-color:#f2dfb9;background:#fffdf7}.api-result.error .api-result-icon{background:#fff0d2;color:#9a6415}.api-result-body{min-width:0;flex:1}.api-result-title{font-size:13px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}.api-result-purpose{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}.api-result-message{font-size:11px;margin-top:8px;color:#596579;overflow-wrap:anywhere}.api-result-badge{font-size:10px;font-weight:900;letter-spacing:.5px;margin-left:auto;white-space:nowrap}.api-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:12px;margin-top:14px}.api-summary strong{font-size:13px}.api-summary-counts{display:flex;gap:12px;flex-wrap:wrap}.api-summary-counts span{font-weight:800}.api-summary .pass{color:var(--green)}.api-summary .fail{color:var(--red)}.api-summary .error{color:#9a6415}.api-check-help{font-size:11px;color:var(--muted);line-height:1.55;margin:12px 0 0}
+        .api-check-wrap{margin:18px 0 16px}.api-check-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.api-check-status{font-size:12px;color:var(--muted);flex:1;min-width:220px}.api-check-status.is-loading{color:#9a6415}.api-check-status.is-error{color:var(--red)}.api-check-status.is-success{color:var(--green)}.api-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.api-result{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}.api-result-icon{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#f1f3f7;color:#647084}.api-result.pass{border-color:#cdebdc;background:#f7fcf9}.api-result.pass .api-result-icon{background:#e2f5eb;color:var(--green)}.api-result.fail{border-color:#f0d0d2;background:#fffafa}.api-result.fail .api-result-icon{background:#fdebed;color:var(--red)}.api-result.error{border-color:#f2dfb9;background:#fffdf7}.api-result.error .api-result-icon{background:#fff0d2;color:#9a6415}.api-result-body{min-width:0;flex:1}.api-result-title{font-size:13px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}.api-result-purpose{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}.api-result-message{font-size:11px;margin-top:8px;color:#596579;overflow-wrap:anywhere}.api-result-badge{font-size:10px;font-weight:900;letter-spacing:.5px;margin-left:auto;white-space:nowrap}.api-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:12px;margin-top:14px}.api-summary strong{font-size:13px}.api-summary-counts{display:flex;gap:12px;flex-wrap:wrap}.api-summary-counts span{font-weight:800}.api-summary .pass{color:var(--green)}.api-summary .fail{color:var(--red)}.api-summary .error{color:#9a6415}.api-check-help{font-size:11px;color:var(--muted);line-height:1.55;margin:12px 0 0}.api-test-ids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.api-test-ids label{display:grid;gap:5px;font-size:11px;font-weight:750;color:var(--ink)}.api-test-ids input{height:39px;border:1px solid #d8dfeb;border-radius:8px;padding:0 10px;font:inherit;min-width:0}.api-test-ids small{font-weight:400;color:var(--muted)}.api-result.skipped{border-color:#e5e8ef;background:#fafbfc}.api-result.skipped .api-result-icon{background:#edf0f5;color:#657187}.api-result.manual{border-color:#f2dfb9;background:#fffdf7}.api-result.manual .api-result-icon{background:#fff0d2;color:#9a6415}.api-summary .skipped,.api-summary .manual{color:#687386}@media(max-width:600px){.api-test-ids{grid-template-columns:1fr}}
         @media(max-width:600px){.api-results{grid-template-columns:1fr}.api-check-top{align-items:stretch}.api-check-top .btn{width:100%}.api-check-status{min-width:0}}
         .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.field{display:grid;gap:6px;margin:0 0 16px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:750}.field input{width:100%;height:43px;border:1px solid #d8dfeb;border-radius:8px;padding:0 12px;background:#fff;color:var(--ink);font:inherit;outline:none}.field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px #ef6b351c}.field input::placeholder{color:#a0a9b8}.help{font-size:10px;color:var(--muted);margin-top:-2px}.required{color:var(--red)}
         .info{background:#f5f8fc;border:1px solid #e4eaf3;border-radius:10px;padding:13px 14px;color:#526078;font-size:11px;margin:2px 0 18px}.info strong{color:var(--ink)}.info code{font-size:11px;overflow-wrap:anywhere}.alert{border:1px solid #f2c8c9;background:#fff4f4;border-radius:10px;padding:13px 15px;margin-bottom:18px;color:#8f2d36;font-size:12px}.alert ul{margin:6px 0 0;padding-left:18px}
@@ -85,12 +85,17 @@
                     <p>Restrict the API credential to Server B's outbound IP. Never use an unrestricted administrator credential.</p>
                 </div>
                 <div class="api-check-wrap">
+                    <div class="api-test-ids">
+                        <label>Test Client ID <small>Required for client, service, domain, invoice-list and ticket-list reads</small><input id="test_client_id" type="number" min="1" step="1" placeholder="e.g. 123"></label>
+                        <label>Test Invoice ID <small>Required for GetInvoice</small><input id="test_invoice_id" type="number" min="1" step="1" placeholder="e.g. 456"></label>
+                        <label>Test Ticket ID <small>Required for GetTicket</small><input id="test_ticket_id" type="number" min="1" step="1" placeholder="e.g. 789"></label>
+                    </div>
                     <div class="api-check-top">
-                        <button class="btn btn-secondary" type="button" id="check-whmcs-btn" data-url="{{ route('installer.check-whmcs') }}">Run API connection test</button>
+                        <button class="btn btn-secondary" type="button" id="check-whmcs-btn" data-url="{{ route('installer.check-whmcs') }}">Test all read permissions</button>
                         <span id="whmcs-check-status" class="api-check-status" role="status" aria-live="polite">Enter your WHMCS credentials, then run the test to see which API permissions are working.</span>
                     </div>
                     <div id="whmcs-check-results" aria-live="polite"></div>
-                    <p class="api-check-help">This test checks only GetCurrencies, GetProducts and GetPaymentMethods. Client-specific and write actions need a staging client or controlled test transaction. Enable only the permissions required by the portal features you use.</p>
+                    <p class="api-check-help">Enter real sample IDs from your WHMCS admin to test all read permissions. Missing IDs are shown as SKIPPED, not FAIL. Write actions (AddOrder, OpenTicket, AddTicketReply) are not executed because they create or modify real data; enable them only if needed and test on a staging client.</p>
                 </div>
                 <div class="actions"><button class="btn btn-secondary" type="button" data-prev>← Back</button><button class="btn btn-primary" type="button" data-next>Continue →</button></div>
             </section>
@@ -162,6 +167,9 @@
             const url=document.getElementById('whmcs_base_url').value.trim();
             const identifier=document.getElementById('whmcs_identifier').value.trim();
             const secret=document.getElementById('whmcs_secret').value;
+            const testClientId=document.getElementById('test_client_id').value.trim();
+            const testInvoiceId=document.getElementById('test_invoice_id').value.trim();
+            const testTicketId=document.getElementById('test_ticket_id').value.trim();
             output.innerHTML='';
             status.className='api-check-status';
             if(!url||!identifier||!secret){
@@ -178,16 +186,16 @@
             loading.textContent='Please wait. This usually takes a few seconds.';
             output.append(loading);
             try{
-                const response=await fetch(checkButton.dataset.url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({whmcs_base_url:url,whmcs_identifier:identifier,whmcs_secret:secret})});
+                const response=await fetch(checkButton.dataset.url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({whmcs_base_url:url,whmcs_identifier:identifier,whmcs_secret:secret,test_client_id:testClientId||null,test_invoice_id:testInvoiceId||null,test_ticket_id:testTicketId||null})});
                 const data=await response.json();
                 if(!response.ok) throw new Error(data.message||'Permission check failed. Please review the connection details.');
                 output.innerHTML='';
-                const counts={pass:0,fail:0,error:0};
+                const counts={pass:0,fail:0,error:0,skipped:0,manual:0};
                 (data.results||[]).forEach(item=>{
-                    const kind=['pass','fail','error'].includes(item.status)?item.status:'error';
+                    const kind=['pass','fail','error','skipped','manual'].includes(item.status)?item.status:'error';
                     counts[kind]++;
                     const card=document.createElement('article');card.className='api-result '+kind;
-                    const icon=document.createElement('span');icon.className='api-result-icon';icon.textContent=kind==='pass'?'✓':(kind==='fail'?'!':'?');
+                    const icon=document.createElement('span');icon.className='api-result-icon';icon.textContent=kind==='pass'?'✓':(kind==='fail'?'!':(kind==='manual'?'↗':(kind==='skipped'?'–':'?')));
                     const body=document.createElement('div');body.className='api-result-body';
                     const title=document.createElement('div');title.className='api-result-title';title.textContent=item.permission||'Unknown API action';
                     const purpose=document.createElement('div');purpose.className='api-result-purpose';purpose.textContent=item.purpose||'';
@@ -197,13 +205,13 @@
                 });
                 const total=counts.pass+counts.fail+counts.error;
                 const summary=document.createElement('div');summary.className='api-summary';
-                const headline=document.createElement('strong');headline.textContent=counts.pass===total&&total>0?'All tested permissions passed':(counts.pass>0?'Some checks need attention':'WHMCS API checks need attention');
+                const headline=document.createElement('strong');headline.textContent=counts.fail===0&&counts.error===0&&counts.skipped===0?'All executable permission checks passed':(counts.fail>0||counts.error>0?'Some permission checks need attention':'Test completed; some checks need sample IDs or manual staging verification');
                 const values=document.createElement('div');values.className='api-summary-counts';
-                [['PASS',counts.pass,'pass'],['FAIL',counts.fail,'fail'],['ERROR',counts.error,'error']].forEach(([label,count,kind])=>{
+                [['PASS',counts.pass,'pass'],['FAIL',counts.fail,'fail'],['ERROR',counts.error,'error'],['SKIPPED',counts.skipped,'skipped'],['MANUAL',counts.manual,'manual']].forEach(([label,count,kind])=>{
                     const item=document.createElement('span');item.className=kind;item.textContent=label+': '+count;values.append(item);
                 });
                 summary.append(headline,values);output.append(summary);
-                status.className='api-check-status '+(counts.fail===0&&counts.error===0&&total>0?'is-success':'is-error');
+                status.className='api-check-status '+(counts.fail===0&&counts.error===0?'is-success':'is-error');
                 status.textContent='Test completed · '+total+' API actions checked.';
             }catch(error){
                 output.innerHTML='';
