@@ -25,6 +25,7 @@ final class ServiceController
                 ->select('billing_services.*', 'billing_customers.email', 'billing_customers.first_name', 'billing_products.name as product_name')
                 ->orderByDesc('billing_services.id')->limit(300)->get(),
             'panels' => DB::table('platform_hosting_panels')->where('enabled', true)->orderBy('display_name')->get(),
+            'registrars' => DB::table('platform_domain_registrars')->where('enabled', true)->orderBy('display_name')->get(),
         ]);
     }
 
