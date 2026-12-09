@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('customer.login'))->name('home');
 Route::get('/payments/bkash/callback', [PaymentController::class, 'bkashCallback'])->middleware('throttle:20,1')->name('payments.bkash.callback');
+Route::get('/payments/shurjopay/callback', [PaymentController::class, 'shurjoPayCallback'])->middleware('throttle:20,1')->name('payments.shurjopay.callback');
 
 Route::prefix('client')->name('customer.')->group(function (): void {
     Route::get('/login', [CustomerAuthController::class, 'login'])->name('login');
@@ -21,6 +22,7 @@ Route::prefix('client')->name('customer.')->group(function (): void {
     Route::post('/domain-check', [BillingController::class, 'checkDomainAvailability'])->middleware('throttle:10,1')->name('domain-check');
     Route::post('/order/{product}', [BillingController::class, 'order'])->middleware('throttle:10,1')->name('order');
     Route::post('/invoices/{invoice}/bkash', [PaymentController::class, 'checkout'])->middleware('throttle:5,1')->name('payments.bkash');
+    Route::post('/invoices/{invoice}/shurjopay', [PaymentController::class, 'checkoutShurjoPay'])->middleware('throttle:5,1')->name('payments.shurjopay');
     Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
 });
 
