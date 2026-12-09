@@ -3,12 +3,11 @@
 @section('breadcrumb','My domains')
 @section('content')
 @php
-    $whmcsBase = rtrim(config('whmcs.base_url'), '/');
     $today = now();
 @endphp
 <div class="portal-page-heading">
     <div><div class="eyebrow">YOUR ONLINE IDENTITY</div><h1 class="page-title">My domains</h1><p class="page-intro">Manage registrations, check renewal dates and keep your domains up to date.</p></div>
-    <a class="green-button" href="{{ $whmcsBase }}/cart.php?a=add&domain=register">＋ Order new domain</a>
+    <a class="green-button" href="{{ route('orders') }}">＋ Explore services</a>
 </div>
 <section class="detail-card domain-list-card">
     <div class="domain-toolbar"><div><h2>Domain portfolio</h2><p class="muted">{{ count($domains) }} domain{{ count($domains) === 1 ? '' : 's' }} in your account</p></div><label class="table-search"><span>⌕</span><input id="domainSearch" type="search" placeholder="Type a keyword…" aria-label="Search domains"></label></div>
@@ -34,13 +33,13 @@
                         <td>{{ $dueRaw ?: '—' }}</td>
                         <td><span class="status-tag {{ strtolower($domain['status'] ?? '') }}">{{ $domain['status'] ?? 'Unknown' }}</span></td>
                         <td><div class="remaining-cell"><div class="remaining-track"><i class="{{ $barClass }}" style="width:{{ $remainingPct }}%"></i></div><small>{{ $daysLeft === null ? 'Not available' : ($daysLeft < 0 ? abs($daysLeft).' days overdue' : $daysLeft.' days remaining') }}</small></div></td>
-                        <td><a class="manage-button" href="{{ $whmcsBase }}/clientarea.php?action=domaindetails&id={{ urlencode((string)($domain['id'] ?? $domain['domainid'] ?? '')) }}">Manage</a></td>
+                        <td><a class="manage-button" href="{{ route('domains.show', ['domain' => (int)($domain['id'] ?? $domain['domainid'] ?? 0)]) }}">Manage</a></td>
                     </tr>
                 @endforeach
                 </tbody>
             </table>
         </div>
-        <div class="table-footer"><span id="domainCount">Showing {{ count($domains) }} domains</span><span>Domain data synced from WHMCS</span></div>
+        <div class="table-footer"><span id="domainCount">Showing {{ count($domains) }} domains</span><span>Account information is up to date</span></div>
     @else
         <div class="empty-state">You do not have any registered domains yet. Order a domain to get started.</div>
     @endif
