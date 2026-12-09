@@ -96,9 +96,14 @@
                 <div class="field">
                     <label for="whmcs_sso_secret">WHMCS ↔ Portal SSO shared secret <span class="required">*</span></label>
                     <input id="whmcs_sso_secret" name="whmcs_sso_secret" type="password" minlength="48" autocomplete="new-password" required>
-                    <span class="help">Minimum 48 characters. Generate a high-entropy value in Terminal; use the exact same value in the WHMCS hook's <code>$sharedSecret</code>.</span>
+                    <span class="help">Minimum 48 characters. Use the exact same value in the WHMCS hook's <code>$sharedSecret</code>.</span>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button class="btn btn-secondary" type="button" id="generate-sso-secret">Generate secure secret</button>
+                        <button class="btn btn-secondary" type="button" id="copy-sso-secret">Copy secret</button>
+                    </div>
+                    <span class="help" id="sso-secret-status" role="status">Generate a secret here or use the PHP command below.</span>
                 </div>
-                <div class="info"><strong>Generate a secure secret:</strong><br><code>php -r 'echo bin2hex(random_bytes(48)), PHP_EOL;'</code><br>Do not send this secret in chat, email or GitHub. Keep a secure backup before completing setup.</div>
+                <div class="info"><strong>Terminal command (alternative):</strong><br><code>php -r 'echo bin2hex(random_bytes(48)), PHP_EOL;'</code><br>Run this on your server and paste the output above. Do not send this secret in chat, email or GitHub. Keep a secure backup before completing setup.</div>
                 <label style="display:flex;gap:9px;align-items:flex-start;font-size:12px;margin:16px 0"><input type="checkbox" id="confirm-secure" required style="margin-top:3px"><span>I have entered the correct WHMCS API credentials and will keep the API and SSO secrets private.</span></label>
                 <div class="actions"><button class="btn btn-secondary" type="button" data-prev>← Back</button><button class="btn btn-primary" id="submit-btn" type="submit">Test WHMCS Connection & Install</button></div>
             </section>
@@ -125,6 +130,26 @@
         show(current+1);
     }));
     document.querySelectorAll('[data-prev]').forEach(button=>button.addEventListener('click',()=>show(current-1)));
+    const secretInput=document.getElementById('whmcs_sso_secret');
+    const generateSecretButton=document.getElementById('generate-sso-secret');
+    const copySecretButton=document.getElementById('copy-sso-secret');
+    const secretStatus=document.getElementById('sso-secret-status');
+    if(generateSecretButton){
+        generateSecretButton.addEventListener('click',()=>{
+            if(!window.crypto||!window.crypto.getRandomValues){secretStatus.textContent='Secure random generator unavailable. Use the PHP command shown below.';return;}
+            const bytes=new Uint8Array(48);window.crypto.getRandomValues(bytes);
+            secretInput.value=Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('');
+            secretInput.type='text';
+            secretStatus.textContent='Secure 96-character secret generated. Copy it and use the exact same value in the WHMCS hook.';
+        });
+    }
+    if(copySecretButton){
+        copySecretButton.addEventListener('click',async()=>{
+            if(!secretInput.value){secretStatus.textContent='Generate or enter a secret first.';return;}
+            try{await navigator.clipboard.writeText(secretInput.value);secretStatus.textContent='SSO secret copied. Store it securely and paste the same value into the WHMCS hook.';}
+            catch(error){secretInput.type='text';secretInput.focus();secretInput.select();secretStatus.textContent='Clipboard access unavailable. Secret selected; copy it manually.';}
+        });
+    }
     const checkButton=document.getElementById('check-whmcs-btn');
     if(checkButton){
         checkButton.addEventListener('click',async()=>{
