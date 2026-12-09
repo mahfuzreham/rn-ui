@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsurePlatformAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('customer.login'))->name('home');
+Route::get('/payments/bkash/callback', [PaymentController::class, 'bkashCallback'])->middleware('throttle:20,1')->name('payments.bkash.callback');
 
 Route::prefix('client')->name('customer.')->group(function (): void {
     Route::get('/login', [CustomerAuthController::class, 'login'])->name('login');
@@ -16,6 +17,7 @@ Route::prefix('client')->name('customer.')->group(function (): void {
     Route::get('/', [CustomerAuthController::class, 'dashboard'])->name('dashboard');
     Route::get('/catalog', [BillingController::class, 'catalog'])->name('catalog');
     Route::post('/order/{product}', [BillingController::class, 'order'])->middleware('throttle:10,1')->name('order');
+    Route::post('/invoices/{invoice}/bkash', [PaymentController::class, 'checkout'])->middleware('throttle:5,1')->name('payments.bkash');
     Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
 });
 
