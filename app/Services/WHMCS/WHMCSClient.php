@@ -26,7 +26,7 @@ final class WHMCSClient
             ->acceptJson()
             ->connectTimeout(8)
             ->timeout((int) config('whmcs.timeout', 20))
-            ->withOptions(['verify' => (bool) config('whmcs.verify_ssl', true)]);
+            ->withOptions(['verify' => (bool) config('whmcs.verify_ssl', true), 'curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]]);
     }
 
     /**
