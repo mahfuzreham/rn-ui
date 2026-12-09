@@ -91,3 +91,51 @@ html,body,.sidebar,.main-content,.topbar,.page-content,.portal-footer,.detail-ca
 @media(max-width:1100px){.page-content{padding:24px 22px}.sidebar{width:234px}.main-content{margin-left:234px}}
 @media(max-width:900px){.sidebar{width:258px}.main-content{margin-left:0}.page-content{padding:23px 18px}.topbar{padding:0 18px}.portal-footer{padding:14px 18px}}
 @media(max-width:600px){.dashboard-welcome h1{font-size:23px}.dashboard-welcome .welcome-mark{width:45px;height:45px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{padding:12px}.stat-card>strong{font-size:22px}.brand-logo{width:190px}.dashboard-section-heading{align-items:flex-start}}
+
+
+/* HostMDN reference-inspired service and domain pages, using ResellNom identity */
+.portal-page-heading{margin:0 0 14px}
+.portal-page-heading .eyebrow{display:none}
+.portal-page-heading .page-title{font:600 19px/1.35 'DM Sans',sans-serif;letter-spacing:-.25px;margin:0}
+.detail-card{border-radius:6px;box-shadow:0 1px 2px rgba(30,45,60,.06);margin-bottom:15px}
+.detail-card-heading{min-height:48px;padding:11px 19px}
+.detail-card-heading h2,.domain-toolbar h2{font:700 14px 'DM Sans',sans-serif;color:#343b43}
+.detail-facts{padding:21px 22px;gap:23px 18px}
+.detail-fact{gap:10px}
+.fact-icon{color:#747d85;font-size:20px}
+.detail-fact small{font-size:11px;color:#69727a}
+.detail-fact strong{font-size:13px;color:#343b43}
+:root[data-theme="dark"] .detail-card-heading h2,:root[data-theme="dark"] .domain-toolbar h2,:root[data-theme="dark"] .detail-fact strong{color:var(--text)}
+.domain-order-row{padding:12px 19px;border-bottom:1px solid var(--border)}
+.domain-order-row .green-button{min-height:36px;border-radius:4px;padding:8px 14px;font-size:12px}
+.domain-toolbar{padding:17px 19px 12px}
+.domain-toolbar h2{display:none}
+.domain-toolbar .muted{display:none}
+.table-search{width:268px;height:38px;border-radius:3px}
+.portal-table{font-size:11px}
+.portal-table th{padding:12px 13px;background:#f2f4f7;color:#59636e;font-weight:700}
+.portal-table td{padding:13px}
+.portal-table td:first-child{color:#343b43}
+.manage-button{min-height:31px;border-radius:4px;padding:5px 12px}
+.domain-pagination{align-items:center;min-height:53px;padding:10px 19px}
+.pagination-controls{display:flex;align-items:center;gap:5px}
+.pagination-controls button,.pagination-controls span{min-width:32px;height:32px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:3px;background:var(--surface);color:var(--text);font:11px 'DM Sans',sans-serif}
+.pagination-controls button{cursor:pointer}
+.pagination-controls button:disabled{opacity:.45;cursor:not-allowed}
+.pagination-controls span{background:#3678d8;border-color:#3678d8;color:#fff}
+.usage-grid{gap:16px}
+.usage-card .detail-card-heading h2{font-weight:500}
+.usage-gauge{width:220px;height:126px;margin:28px auto 17px}
+.usage-gauge:after{width:144px;height:144px;bottom:-82px}
+.usage-legend{padding:0 14px 17px}
+:root:not([data-theme="dark"]) .detail-card{background:#fff}
+:root:not([data-theme="dark"]) .portal-table th{background:#f2f4f7}
+:root:not([data-theme="dark"]) .portal-table td{border-color:#e4e7eb}
+:root[data-theme="dark"] .portal-table th{background:#202b3b;color:#c1ccda}
+:root[data-theme="dark"] .domain-order-row{border-color:var(--border)}
+@media(max-width:650px){
+ .detail-facts,.detail-facts-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 10px;padding:16px 13px}
+ .domain-toolbar{padding:13px}
+ .domain-pagination{align-items:flex-start;flex-direction:column}
+ .usage-gauge{margin-top:25px}
+}
