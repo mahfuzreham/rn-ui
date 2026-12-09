@@ -125,7 +125,7 @@ final class InstallerController
     }
 
 
-    public function checkWhmcsPermissions(Request $request): \Illuminate\Http\JsonResponse
+    public function checkWhmcsPermissions(Request $request): \\Illuminate\\Http\\JsonResponse
     {
         if (is_file(storage_path('app/installed.lock'))) {
             return response()->json(['message' => 'Portal is already installed.'], 409);
@@ -135,6 +135,9 @@ final class InstallerController
             'whmcs_base_url' => ['required', 'url', 'starts_with:https://'],
             'whmcs_identifier' => ['required', 'string', 'max:255'],
             'whmcs_secret' => ['required', 'string', 'max:255'],
+            'test_client_id' => ['nullable', 'integer', 'min:1'],
+            'test_invoice_id' => ['nullable', 'integer', 'min:1'],
+            'test_ticket_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $host = strtolower((string) parse_url($validated['whmcs_base_url'], PHP_URL_HOST));
@@ -145,44 +148,72 @@ final class InstallerController
 
         $apiUrl = 'https://' . $allowedHost . '/includes/api.php';
         $tests = [
-            'GetCurrencies' => 'Required for installer connection validation and currency display.',
-            'GetProducts' => 'Required for the portal product catalogue and order page.',
-            'GetPaymentMethods' => 'Required to show available payment methods during order placement.',
+            ['action' => 'GetCurrencies', 'purpose' => 'Required for installer connection validation and currency display.', 'params' => [], 'group' => 'Core'],
+            ['action' => 'GetProducts', 'purpose' => 'Required for the portal product catalogue and order page.', 'params' => [], 'group' => 'Core'],
+            ['action' => 'GetPaymentMethods', 'purpose' => 'Required to show available payment methods during order placement.', 'params' => [], 'group' => 'Core'],
+            ['action' => 'GetClientsDetails', 'purpose' => 'Read a sample client profile.', 'params' => isset($validated['test_client_id']) ? ['clientid' => (int) $validated['test_client_id']] : null, 'group' => 'Client read'],
+            ['action' => 'GetClientsProducts', 'purpose' => 'Read products/services belonging to the sample client.', 'params' => isset($validated['test_client_id']) ? ['clientid' => (int) $validated['test_client_id']] : null, 'group' => 'Client read'],
+            ['action' => 'GetClientsDomains', 'purpose' => 'Read domains belonging to the sample client.', 'params' => isset($validated['test_client_id']) ? ['clientid' => (int) $validated['test_client_id']] : null, 'group' => 'Client read'],
+            ['action' => 'GetInvoices', 'purpose' => 'Read invoices belonging to the sample client.', 'params' => isset($validated['test_client_id']) ? ['userid' => (int) $validated['test_client_id']] : null, 'group' => 'Client read'],
+            ['action' => 'GetInvoice', 'purpose' => 'Read the sample invoice.', 'params' => isset($validated['test_invoice_id']) ? ['invoiceid' => (int) $validated['test_invoice_id']] : null, 'group' => 'Client read'],
+            ['action' => 'GetTickets', 'purpose' => 'Read support tickets belonging to the sample client.', 'params' => isset($validated['test_client_id']) ? ['clientid' => (int) $validated['test_client_id']] : null, 'group' => 'Client read'],
+            ['action' => 'GetTicket', 'purpose' => 'Read the sample support ticket.', 'params' => isset($validated['test_ticket_id']) ? ['ticketid' => (int) $validated['test_ticket_id']] : null, 'group' => 'Client read'],
         ];
-        $results = [];
 
-        foreach ($tests as $action => $purpose) {
+        $results = [];
+        foreach ($tests as $test) {
+            $action = $test['action'];
+            if ($test['params'] === null) {
+                $needed = match ($action) {
+                    'GetInvoice' => 'Enter a sample Invoice ID to test this permission.',
+                    'GetTicket' => 'Enter a sample Ticket ID to test this permission.',
+                    default => 'Enter a sample Client ID to test this permission.',
+                };
+                $results[] = ['permission' => $action, 'status' => 'skipped', 'purpose' => $test['purpose'], 'message' => $needed, 'group' => $test['group']];
+                continue;
+            }
+
             try {
                 $response = Http::asForm()->acceptJson()->connectTimeout(8)->timeout(20)
                     ->withOptions(['verify' => true, 'curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
-                    ->post($apiUrl, [
+                    ->post($apiUrl, array_merge([
                         'identifier' => $validated['whmcs_identifier'],
                         'secret' => $validated['whmcs_secret'],
                         'action' => $action,
                         'responsetype' => 'json',
-                    ]);
+                    ], $test['params']));
                 $data = $response->json();
                 $success = $response->successful() && is_array($data) && ($data['result'] ?? null) === 'success';
                 $results[] = [
                     'permission' => $action,
                     'status' => $success ? 'pass' : 'fail',
-                    'purpose' => $purpose,
-                    'message' => $success ? 'Permission/API action passed.' : (string) ($data['message'] ?? 'API action failed; check role permission, credential and IP allowlist.'),
+                    'purpose' => $test['purpose'],
+                    'message' => $success ? 'Permission and sample record test passed.' : (string) ($data['message'] ?? 'API action failed; check role permission, sample ID and IP allowlist.'),
+                    'group' => $test['group'],
                 ];
             } catch (Throwable $exception) {
                 report($exception);
-                $results[] = [
-                    'permission' => $action,
-                    'status' => 'error',
-                    'purpose' => $purpose,
-                    'message' => 'Connection or verified HTTPS request failed.',
-                ];
+                $results[] = ['permission' => $action, 'status' => 'error', 'purpose' => $test['purpose'], 'message' => 'Connection or verified HTTPS request failed.', 'group' => $test['group']];
             }
+        }
+
+        foreach ([
+            'AddOrder' => 'Creates a real order; not run automatically.',
+            'OpenTicket' => 'Creates a real support ticket; not run automatically.',
+            'AddTicketReply' => 'Posts a real reply to a ticket; not run automatically.',
+        ] as $action => $reason) {
+            $results[] = ['permission' => $action, 'status' => 'manual', 'purpose' => 'Write permission · staging test only.', 'message' => $reason . ' Enable the permission only if this feature is needed, then test manually with a staging client.', 'group' => 'Write'];
+        }
+
+        $counts = ['pass' => 0, 'fail' => 0, 'error' => 0, 'skipped' => 0, 'manual' => 0];
+        foreach ($results as $result) {
+            $counts[$result['status']] = ($counts[$result['status']] ?? 0) + 1;
         }
 
         return response()->json([
             'results' => $results,
-            'note' => 'Client-specific actions (GetClientsDetails, GetClientsProducts, GetClientsDomains, GetInvoices, GetTickets, GetTicket, GetInvoice) and write actions (AddOrder, OpenTicket, AddTicketReply) cannot be safely tested here without a real test client and/or creating data. Grant them only if those portal features are enabled, then test with a WHMCS staging client.',
+            'counts' => $counts,
+            'note' => 'Read permissions are tested against the supplied sample IDs. Missing IDs are marked SKIPPED. Write permissions are marked MANUAL because running them would create or change real WHMCS data.',
         ]);
     }
 
