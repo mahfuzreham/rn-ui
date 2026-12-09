@@ -1,0 +1,175 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\View\View;
+use Throwable;
+
+final class PlatformAdminController
+{
+    public function login(): View|RedirectResponse
+    {
+        if (session('platform_admin_id')) return redirect()->route('admin.dashboard');
+        return view('platform-admin.login');
+    }
+
+    public function authenticate(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['email' => ['required','email','max:190'], 'password' => ['required','string','max:200']]);
+        $admin = DB::table('platform_admins')->where('email', strtolower($data['email']))->first();
+
+        // Bootstrap access is allowed only until the first database admin is created.
+        if (!$admin && DB::table('platform_admins')->count() === 0) {
+            $bootstrapEmail = strtolower((string) env('PLATFORM_BOOTSTRAP_ADMIN_EMAIL'));
+            $bootstrapPassword = (string) env('PLATFORM_BOOTSTRAP_ADMIN_PASSWORD');
+            if ($bootstrapEmail !== '' && strlen($bootstrapPassword) >= 16 &&
+                hash_equals($bootstrapEmail, strtolower($data['email'])) &&
+                hash_equals($bootstrapPassword, $data['password'])) {
+                $id = DB::table('platform_admins')->insertGetId([
+                    'name' => 'Platform Owner',
+                    'email' => $bootstrapEmail,
+                    'password' => Hash::make($bootstrapPassword),
+                    'status' => 'active',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                $admin = DB::table('platform_admins')->where('id', $id)->first();
+            }
+        }
+
+        if (!$admin || $admin->status !== 'active' || !Hash::check($data['password'], $admin->password)) {
+            return back()->withErrors(['email' => 'Invalid administrator credentials.'])->onlyInput('email');
+        }
+
+        DB::table('platform_admins')->where('id', $admin->id)->update(['last_login_at' => now(), 'updated_at' => now()]);
+        $request->session()->regenerate();
+        $request->session()->put('platform_admin_id', (int) $admin->id);
+        return redirect()->route('admin.dashboard');
+    }
+
+    public function dashboard(): View
+    {
+        return view('platform-admin.dashboard', [
+            'counts' => [
+                'admins' => DB::table('platform_admins')->count(),
+                'customers' => DB::table('platform_customers')->count(),
+                'modules' => DB::table('platform_modules')->count(),
+                'gateways' => DB::table('platform_payment_gateways')->count(),
+                'panels' => DB::table('platform_hosting_panels')->count(),
+                'registrars' => DB::table('platform_domain_registrars')->count(),
+            ],
+            'modules' => DB::table('platform_modules')->orderBy('type')->orderBy('name')->get(),
+        ]);
+    }
+
+    public function modules(): View
+    {
+        return view('platform-admin.modules', ['modules' => DB::table('platform_modules')->orderBy('name')->get()]);
+    }
+
+    public function storeModule(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'module_key' => ['required','alpha_dash','max:100'],
+            'name' => ['required','string','max:150'],
+            'version' => ['required','string','max:40'],
+            'type' => ['required','in:registrar,hosting_panel,payment_gateway,notification,addon'],
+            'provider' => ['nullable','string','max:150'],
+            'description' => ['nullable','string','max:2000'],
+        ]);
+        DB::table('platform_modules')->updateOrInsert(
+            ['module_key' => $data['module_key']],
+            [...$data, 'status' => 'inactive', 'updated_at' => now(), 'created_at' => now()]
+        );
+        return back()->with('status', 'Module registered. It remains inactive until its driver is installed and configured.');
+    }
+
+    public function toggleModule(Request $request, string $module): RedirectResponse
+    {
+        $record = DB::table('platform_modules')->where('module_key', $module)->first();
+        abort_unless($record, 404);
+        $status = $record->status === 'active' ? 'inactive' : 'active';
+        if ($status === 'active') {
+            abort_unless(class_exists((string) $record->provider), 422, 'Module provider class is not installed. Module remains inactive.');
+        }
+        DB::table('platform_modules')->where('id', $record->id)->update(['status' => $status, 'updated_at' => now()]);
+        return back()->with('status', 'Module status updated.');
+    }
+
+    public function settings(): View
+    {
+        return view('platform-admin.settings', [
+            'mail' => DB::table('platform_mail_settings')->first(),
+            'gatewayCount' => DB::table('platform_payment_gateways')->count(),
+            'panelCount' => DB::table('platform_hosting_panels')->count(),
+            'registrarCount' => DB::table('platform_domain_registrars')->count(),
+        ]);
+    }
+
+    public function saveMail(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'host' => ['required','string','max:190'],
+            'port' => ['required','integer','between:1,65535'],
+            'encryption' => ['nullable','in:tls,ssl'],
+            'username' => ['nullable','string','max:190'],
+            'password' => ['nullable','string','max:500'],
+            'from_address' => ['required','email','max:190'],
+            'from_name' => ['required','string','max:150'],
+        ]);
+        $existing = DB::table('platform_mail_settings')->first();
+        $password = filled($data['password'] ?? null) ? Crypt::encryptString($data['password']) : ($existing->password_encrypted ?? null);
+        $payload = [
+            'mailer' => 'smtp', 'host' => $data['host'], 'port' => $data['port'],
+            'encryption' => $data['encryption'] ?? null, 'username' => $data['username'] ?? null,
+            'password_encrypted' => $password, 'from_address' => $data['from_address'],
+            'from_name' => $data['from_name'], 'updated_at' => now(),
+        ];
+        if ($existing) DB::table('platform_mail_settings')->where('id', $existing->id)->update($payload);
+        else DB::table('platform_mail_settings')->insert([...$payload, 'created_at' => now()]);
+        return back()->with('status', 'SMTP settings saved with encrypted password.');
+    }
+
+    public function sendMailTest(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['test_email' => ['required','email','max:190']]);
+        $mail = DB::table('platform_mail_settings')->first();
+        abort_unless($mail && $mail->host && $mail->from_address, 422, 'Configure SMTP first.');
+        try {
+            config([
+                'mail.default' => 'smtp',
+                'mail.mailers.smtp.transport' => 'smtp',
+                'mail.mailers.smtp.host' => $mail->host,
+                'mail.mailers.smtp.port' => $mail->port,
+                'mail.mailers.smtp.encryption' => $mail->encryption,
+                'mail.mailers.smtp.username' => $mail->username,
+                'mail.mailers.smtp.password' => $mail->password_encrypted ? Crypt::decryptString($mail->password_encrypted) : null,
+                'mail.from.address' => $mail->from_address,
+                'mail.from.name' => $mail->from_name,
+            ]);
+            Mail::raw('ResellNom SMTP test message. Your mail transport is working.', function ($message) use ($data): void {
+                $message->to($data['test_email'])->subject('ResellNom SMTP test');
+            });
+            return back()->with('status', 'SMTP test email sent.');
+        } catch (Throwable $exception) {
+            report($exception);
+            return back()->withErrors(['smtp' => 'SMTP test failed. Verify host, port, TLS mode and credentials.']);
+        }
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        $request->session()->forget('platform_admin_id');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('admin.login');
+    }
+}
