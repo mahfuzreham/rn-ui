@@ -54,8 +54,16 @@
                                 </select>
                             </label>
                             <label>Payment method
-                                <input name="paymentmethod" required value="{{ old('paymentmethod',config('whmcs.default_payment_method','')) }}" placeholder="Payment method">
+                                <select name="paymentmethod" required>
+                                    <option value="">Select a payment method</option>
+                                    @foreach(($paymentMethods ?? []) as $module => $displayName)
+                                        <option value="{{ $module }}" @selected(old('paymentmethod', config('whmcs.default_payment_method', '')) === $module)>{{ $displayName }}</option>
+                                    @endforeach
+                                </select>
                             </label>
+                            @if(empty($paymentMethods))
+                                <p class="muted order-payment-note">No payment methods are currently available. Please contact support or check payment gateway settings.</p>
+                            @endif
                             <label>Domain name (optional)
                                 <input name="domain" maxlength="253" value="{{ old('domain') }}" placeholder="yourdomain.com">
                             </label>
