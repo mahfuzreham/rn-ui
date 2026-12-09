@@ -16,6 +16,17 @@ Route::post('/install/check-whmcs', [InstallerController::class, 'checkWhmcsPerm
 Route::post('/install', [InstallerController::class, 'install'])->middleware('throttle:5,1')->name('installer.install');
 Route::get('/sso/consume', [SSOController::class, 'consume'])->middleware('throttle:10,1')->name('sso.consume');
 
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [PortalAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [PortalAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
+    Route::get('/login/2fa', [PortalAuthController::class, 'showTwoFactor'])->name('login.2fa');
+    Route::post('/login/2fa', [PortalAuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1')->name('login.2fa.verify');
+    Route::get('/register', [PortalAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [PortalAuthController::class, 'register'])->middleware('throttle:3,1')->name('register.submit');
+    Route::get('/forgot-password', [PortalAuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [PortalAuthController::class, 'forgotPassword'])->middleware('throttle:3,1')->name('password.email');
+});
+
 Route::get('/', function () {
     if (!is_file(storage_path('app/installed.lock'))) return redirect()->route('installer.show');
 
@@ -24,7 +35,7 @@ Route::get('/', function () {
 
 Route::middleware('whmcs.client')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->middleware('portal.feature:dashboard')->name('dashboard');
-    Route::post('/logout', [SSOController::class, 'logout'])->name('logout');
+    Route::post('/logout', [PortalAuthController::class, 'logout'])->name('logout');
     Route::get('/services', [PortalPageController::class, 'services'])->middleware('portal.feature:services')->name('services');
     Route::get('/services/{service}', [PortalPageController::class, 'serviceDetails'])->whereNumber('service')->middleware('portal.feature:services')->name('services.show');
     Route::get('/domains', [PortalPageController::class, 'domains'])->middleware('portal.feature:domains')->name('domains');
