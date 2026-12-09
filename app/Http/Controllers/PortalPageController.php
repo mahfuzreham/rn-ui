@@ -42,6 +42,18 @@ final class PortalPageController
         return view('portal.domains', $this->accountData($request, $dashboard));
     }
 
+    public function domainDetails(Request $request, ClientDashboardService $dashboard, int $domain): View
+    {
+        abort_unless($domain > 0, 404);
+        $data = $this->accountData($request, $dashboard);
+        $record = collect($data['domains'])->first(
+            static fn (array $item): bool => (int) ($item['id'] ?? $item['domainid'] ?? 0) === $domain
+        );
+        abort_unless(is_array($record), 404);
+
+        return view('portal.domain-details', ['domain' => $record, 'domainId' => $domain]);
+    }
+
     public function invoices(Request $request, ClientDashboardService $dashboard): View
     {
         return view('portal.invoices', $this->accountData($request, $dashboard));
