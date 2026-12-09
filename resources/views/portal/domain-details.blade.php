@@ -1,6 +1,8 @@
 @extends('layouts.app')
 @section('title','Domain details')
-@section('breadcrumb')<a href="{{ route('domains') }}">My domains</a> <span class="breadcrumb-divider">›</span> Domain details@endsection
+@section('breadcrumb')
+<a href="{{ route('domains') }}">My domains</a> <span class="breadcrumb-divider">›</span> Domain details
+@endsection
 @section('content')
 @php
     $domainName = $domain['domainname'] ?? $domain['domain'] ?? 'Domain';
