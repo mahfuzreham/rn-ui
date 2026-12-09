@@ -219,6 +219,9 @@ final class PlatformAdminController
             } elseif ($type === 'panel' && $record->driver === \\App\\Modules\\Hosting\\CpanelWhmDriver::class) {
                 $driver = new \\App\\Modules\\Hosting\\CpanelWhmDriver((string) $record->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['token'] ?? ''));
                 $driver->testConnection();
+            } elseif ($type === 'panel' && $record->driver === \\App\\Modules\\Hosting\\PleskXmlApiDriver::class) {
+                $driver = new \\App\\Modules\\Hosting\\PleskXmlApiDriver((string) $record->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''));
+                $driver->testConnection();
             } elseif ($type === 'registrar' && $record->driver === \\App\\Modules\\Domains\\SpaceshipRegistrarDriver::class) {
                 $driver = new \\App\\Modules\\Domains\\SpaceshipRegistrarDriver((string) ($credentials['api_key'] ?? ''), (string) ($credentials['api_secret'] ?? ''));
                 $driver->testConnection();
