@@ -5,6 +5,7 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\PortalActionController;
 use App\Http\Controllers\PortalAdminController;
+use App\Http\Controllers\PortalPageController;
 use App\Http\Controllers\SSOController;
 use App\Http\Middleware\EnsurePortalAdmin;
 use Illuminate\Support\Facades\Route;
@@ -23,7 +24,11 @@ Route::get('/', function () {
 Route::middleware('whmcs.client')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/logout', [SSOController::class, 'logout'])->name('logout');
-    Route::get('/services', [PortalPageController::class, 'services'])->name('services');\n    Route::get('/domains', [PortalPageController::class, 'domains'])->name('domains');\n    Route::get('/invoices', [PortalPageController::class, 'invoices'])->name('invoices');\n    Route::get('/support', [PortalPageController::class, 'support'])->name('support.index');\n    Route::get('/orders', [PortalActionController::class, 'orders'])->name('orders');
+    Route::get('/services', [PortalPageController::class, 'services'])->name('services');
+    Route::get('/domains', [PortalPageController::class, 'domains'])->name('domains');
+    Route::get('/invoices', [PortalPageController::class, 'invoices'])->name('invoices');
+    Route::get('/support', [PortalPageController::class, 'support'])->name('support.index');
+    Route::get('/orders', [PortalActionController::class, 'orders'])->name('orders');
     Route::post('/orders', [PortalActionController::class, 'placeOrder'])->middleware('throttle:5,1')->name('orders.submit');
     Route::get('/invoices/{invoice}/pay', [PortalActionController::class, 'payInvoice'])->whereNumber('invoice')->name('invoices.pay');
     Route::get('/support/new', [PortalActionController::class, 'tickets'])->name('tickets.create');
