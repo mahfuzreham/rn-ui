@@ -18,9 +18,43 @@ final class PortalActionController
     public function orders(): View
     {
         $data = $this->whmcs->call('GetProducts');
+
         $products = $data['products']['product'] ?? [];
-        if (isset($products['pid'])) $products = [$products];
-        return view('portal.orders', ['products'=>is_array($products) ? $products : []]);
+        if (isset($products['pid'])) {
+            $products = [$products];
+        }
+        $products = is_array($products) ? array_values(array_filter($products, 'is_array')) : [];
+
+        $groups = $data['product_groups']['product_group'] ?? [];
+        if (isset($groups['gid'])) {
+            $groups = [$groups];
+        }
+        $groupNames = [];
+        foreach (is_array($groups) ? $groups : [] as $group) {
+            if (!is_array($group)) {
+                continue;
+            }
+            $gid = (string) ($group['gid'] ?? '');
+            if ($gid !== '') {
+                $groupNames[$gid] = trim((string) ($group['name'] ?? '')) ?: 'Other Services';
+            }
+        }
+
+        $grouped = [];
+        foreach ($products as $product) {
+            $gid = (string) ($product['gid'] ?? '0');
+            $name = $groupNames[$gid] ?? 'Other Services';
+            $key = $gid !== '0' ? $gid : 'other';
+            if (!isset($grouped[$key])) {
+                $grouped[$key] = ['id' => 'category-' . preg_replace('/[^a-zA-Z0-9_-]/', '-', $key), 'name' => $name, 'products' => []];
+            }
+            $grouped[$key]['products'][] = $product;
+        }
+
+        return view('portal.orders', [
+            'products' => $products,
+            'productCategories' => array_values($grouped),
+        ]);
     }
 
     public function placeOrder(Request $request): RedirectResponse
