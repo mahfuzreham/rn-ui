@@ -43,6 +43,7 @@ final class BillingController
                 'invoice_id' => $invoiceId, 'description' => $item->name . ' (' . $item->billing_cycle . ')',
                 'amount' => $total, 'taxed_amount' => $total, 'created_at' => now(), 'updated_at' => now(),
             ]);
+            DB::table('billing_orders')->where('id', $orderId)->update(['order_data' => json_encode(['product_id' => $item->id, 'product_name' => $item->name, 'product_type' => $item->product_type, 'billing_cycle' => $item->billing_cycle, 'invoice_id' => $invoiceId])]);
             return $orderId;
         });
         return redirect()->route('customer.dashboard')->with('status', 'Order submitted. An invoice has been created; complete payment to continue.');
@@ -102,7 +103,8 @@ final class BillingController
             $record = DB::table('billing_orders')->where('id', $order)->lockForUpdate()->first();
             abort_unless($record, 404);
             abort_if($record->status === 'paid', 409, 'Order is already paid.');
-            $invoice = DB::table('billing_invoices')->where('customer_id', $record->customer_id)->where('status', 'unpaid')->orderByDesc('id')->first();
+            $meta = json_decode($record->order_data ?? '{}', true) ?: [];
+            $invoice = DB::table('billing_invoices')->where('id', (int) ($meta['invoice_id'] ?? 0))->where('customer_id', $record->customer_id)->where('status', 'unpaid')->first();
             abort_unless($invoice, 409, 'No unpaid invoice found for this customer.');
             $duplicate = DB::table('billing_payments')->where('transaction_id', $data['transaction_id'])->exists();
             abort_if($duplicate, 409, 'Transaction ID already recorded.');
@@ -117,7 +119,6 @@ final class BillingController
             ]);
             DB::table('billing_invoices')->where('id', $invoice->id)->update(['status' => 'paid', 'balance' => 0, 'paid_at' => now(), 'updated_at' => now()]);
             DB::table('billing_orders')->where('id', $record->id)->update(['status' => 'paid', 'approved_at' => now(), 'updated_at' => now()]);
-            $meta = json_decode($record->order_data ?? '{}', true) ?: [];
             DB::table('billing_services')->insert([
                 'customer_id' => $record->customer_id, 'product_id' => $meta['product_id'] ?? null,
                 'service_type' => $meta['product_type'] ?? 'hosting', 'status' => 'pending',
