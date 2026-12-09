@@ -36,7 +36,7 @@ final class PortalActionController
                 }
                 $paymentMethods[$module] = trim((string) ($method['displayname'] ?? $method['name'] ?? $module)) ?: $module;
             }
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
         }
 
@@ -162,6 +162,6 @@ final class PortalActionController
         $path = storage_path('app/portal-settings.enc');
         if (!File::exists($path)) return [];
         try { return json_decode(Crypt::decryptString(File::get($path)), true, 512, JSON_THROW_ON_ERROR) ?: []; }
-        catch (\\Throwable) { return []; }
+        catch (\Throwable) { return []; }
     }
 }
