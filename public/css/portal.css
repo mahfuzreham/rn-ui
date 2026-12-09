@@ -233,3 +233,81 @@ html,body,.sidebar,.main-content,.topbar,.page-content,.portal-footer,.detail-ca
 @media(max-width:1050px){.sidebar{width:174px}.main-content{margin-left:174px}.page-content{padding:16px}.dashboard-columns{grid-template-columns:1fr}.welcome-art{width:34%}}
 @media(max-width:760px){.sidebar{transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.main-content{margin-left:0}.mobile-menu{display:grid}.topbar{padding:0 12px}.global-search{width:min(260px,42vw)}.page-content{padding:14px}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-banner{min-height:185px;padding:17px}.welcome-art{opacity:.55;width:48%}.welcome-copy h1{font-size:19px}.account-menu strong,.account-menu>span:last-child{display:none}}
 @media(max-width:480px){.topbar{gap:8px}.global-search{width:auto;flex:1}.top-actions{gap:5px}.account-menu{padding-left:6px}.welcome-art{display:none}.welcome-copy p br{display:none}.dashboard-stats .stat-card{padding-left:49px}.dashboard-columns{grid-template-columns:1fr}.invoice-tabs{gap:13px}.invoice-card .responsive-table-wrap{overflow-x:auto}}
+
+
+/* Final ResellNom UI — support, orders, student area and admin sign-in */
+.page-heading-row{gap:12px;flex-wrap:wrap}
+.page-heading-row .page-intro{margin:5px 0 0}
+.support-list-card{padding:0}
+.support-list-card .domain-toolbar{padding:14px 17px}
+.support-list-card .portal-table th,.support-list-card .portal-table td{font-size:10px;padding:11px 13px}
+.ticket-form-card{max-width:820px;padding:22px}
+.ticket-form-card form,.conversation-card form{display:grid;gap:14px}
+.ticket-form-card label,.conversation-card label{display:grid;gap:6px;font-size:11px;font-weight:700}
+.ticket-form-card input,.ticket-form-card select,.ticket-form-card textarea,.conversation-card textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:12px 'DM Sans',sans-serif}
+.ticket-form-card textarea,.conversation-card textarea{min-height:145px;resize:vertical}
+.form-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.form-actions span{font-size:10px;color:var(--muted)}
+.conversation-card{max-width:900px;padding:22px}
+.conversation-message{display:flex;gap:12px;padding:15px 0;border-bottom:1px solid var(--border)}
+.conversation-avatar{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#e7f1ff;color:#0866df;font-size:10px;font-weight:800}
+.support-avatar{background:#e8f7f0;color:#16845d}
+.conversation-message strong{font-size:11px}
+.conversation-message p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0;color:var(--muted)}
+.reply-area{padding-top:19px}
+.reply-area h2{font:700 14px 'Manrope',sans-serif;margin:0 0 12px}
+.student-hero-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;min-height:260px;padding:30px;border:1px solid #d8e8ff;border-radius:14px;background:linear-gradient(115deg,#edf5ff,#d9ebff)}
+.student-hero-copy{position:relative;z-index:1;max-width:590px}
+.student-chip{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff;color:#1766b7;font-size:9px;font-weight:800;letter-spacing:.8px}
+.student-hero-copy h2{font:800 27px/1.22 'Manrope',sans-serif;color:#10265a;letter-spacing:-.7px;margin:13px 0 9px}
+.student-hero-copy p{max-width:490px;color:#526b8c;font-size:12px;margin:0 0 17px}
+.student-graphic{width:210px;height:190px;flex:none;display:grid;place-items:center;position:relative}
+.student-orbit{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#126fe2,#0d3d91);box-shadow:0 18px 35px #1d65bb35;color:#fff;font:800 34px 'Manrope',sans-serif;border:10px solid #ffffff80}
+.student-cap{position:absolute;z-index:2;right:10px;top:0;width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:#fff;color:#1471d8;font-size:27px;box-shadow:0 8px 22px #1d65bb22}
+.student-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.student-benefits .panel{padding:17px}
+.student-benefits .panel>span{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#e8f3ff;color:#0866df;font-size:15px}
+.student-benefits h3{font:700 12px 'Manrope',sans-serif;margin:10px 0 4px}
+.student-benefits p{font-size:10px;color:var(--muted);margin:0}
+.order-intro-strip{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 16px;margin-bottom:14px;border:1px solid #dce9f8;border-radius:9px;background:#edf5ff}
+.order-intro-strip strong{font-size:11px;color:#173e70}
+.order-intro-strip span{font-size:10px;color:#617995}
+.order-products-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.order-product-card{padding:18px}
+.order-product-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#e7f2ff;color:#0866df;font-size:18px;margin-bottom:12px}
+.order-product-card h2{font:700 16px 'Manrope',sans-serif;margin:5px 0}
+.order-description{min-height:38px}
+.order-price{font:800 21px 'Manrope',sans-serif;color:#0866df;margin:13px 0}
+.order-price small{font:500 10px 'DM Sans',sans-serif;color:var(--muted)}
+.order-feature-list{padding-left:17px;margin:0 0 14px;color:var(--muted);font-size:10px;line-height:1.9}
+.order-product-card form{display:grid;gap:10px}
+.order-product-card label{display:grid;gap:5px;font-size:10px;font-weight:700}
+.order-product-card input,.order-product-card select{width:100%;min-height:38px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font:11px 'DM Sans',sans-serif}
+.order-product-card button,.ticket-form-card button,.conversation-card button,.auth-card button{min-height:39px;padding:0 13px;border:0;border-radius:7px;background:#0866df;color:#fff;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
+.auth-page{min-height:100vh;background:linear-gradient(140deg,#f3f7fd,#eaf2ff);display:grid;place-items:center;padding:25px}
+.auth-shell{width:min(420px,100%);text-align:center}
+.auth-brand{display:inline-flex;margin-bottom:22px}
+.auth-brand img{width:160px;height:45px;object-fit:contain}
+.auth-card{padding:30px;text-align:left;background:#fff;border:1px solid #e2eaf5;border-radius:15px;box-shadow:0 15px 45px #18375d12}
+.auth-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#e9f3ff;color:#0866df;font-size:19px;margin-bottom:15px}
+.auth-card .eyebrow{color:#0866df}
+.auth-card h1{font:800 21px 'Manrope',sans-serif;color:#172044;margin:5px 0}
+.auth-card>p{font-size:11px;color:#74809a;margin:0 0 20px}
+.auth-card form{display:grid;gap:13px}
+.auth-card label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#172044}
+.auth-card input{height:42px;padding:0 11px;border:1px solid #dfe7f1;border-radius:8px;font:12px 'DM Sans',sans-serif}
+.auth-card button{width:100%;margin-top:4px}
+.auth-foot{margin-top:16px;color:#8492a8;font-size:10px}
+:root[data-theme="dark"] .student-hero-card{background:linear-gradient(115deg,#1c3150,#1a3a62);border-color:#294a72}
+:root[data-theme="dark"] .student-hero-copy h2{color:#e6f1ff}
+:root[data-theme="dark"] .student-hero-copy p{color:#b5c9e2}
+:root[data-theme="dark"] .student-chip{background:#203a5c;color:#a9d2ff}
+:root[data-theme="dark"] .order-intro-strip{background:#1c3150;border-color:#294a72}
+:root[data-theme="dark"] .order-intro-strip strong,:root[data-theme="dark"] .order-intro-strip span{color:#c4d8f1}
+:root[data-theme="dark"] .auth-page{background:linear-gradient(140deg,#101729,#182943)}
+:root[data-theme="dark"] .auth-card{background:#172238;border-color:#2b3b56}
+:root[data-theme="dark"] .auth-card h1,:root[data-theme="dark"] .auth-card label{color:#edf3ff}
+:root[data-theme="dark"] .auth-card input{background:#101729;border-color:#2b3b56;color:#edf3ff}
+@media(max-width:1050px){.order-products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.student-graphic{width:135px;height:140px}.student-orbit{width:105px;height:105px;font-size:26px}.student-cap{width:44px;height:44px;right:0}.student-benefits{grid-template-columns:1fr}.order-products-grid{grid-template-columns:1fr}.student-hero-card{padding:20px}.support-list-card .responsive-table-wrap{overflow-x:auto}}
+@media(max-width:480px){.student-graphic{display:none}.student-hero-copy h2{font-size:23px}.auth-card{padding:23px}}
