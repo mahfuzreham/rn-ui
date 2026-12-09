@@ -21,7 +21,7 @@ final class PortalPageController
         return view('portal.services', $this->accountData($request, $dashboard));
     }
 
-    public function serviceDetails(Request $request, ClientDashboardService $dashboard, int $service): View
+    public function serviceDetails(Request $request, ClientDashboardService $dashboard, WHMCSClient $whmcs, int $service): View
     {
         abort_unless($service > 0, 404);
         $data = $this->accountData($request, $dashboard);
@@ -30,10 +30,35 @@ final class PortalPageController
         );
         abort_unless(is_array($record), 404);
 
+        $currencyInfo = null;
+        try {
+            $currencyResponse = $whmcs->call('GetCurrencies');
+            $currencyRows = $currencyResponse['currencies']['currency'] ?? [];
+            if (isset($currencyRows['id']) || isset($currencyRows['code'])) {
+                $currencyRows = [$currencyRows];
+            }
+            $serviceCurrency = (string) ($record['currency'] ?? '');
+            foreach (is_array($currencyRows) ? $currencyRows : [] as $currencyRow) {
+                if (!is_array($currencyRow)) {
+                    continue;
+                }
+                if ($serviceCurrency !== '' && in_array($serviceCurrency, [
+                    (string) ($currencyRow['id'] ?? ''),
+                    (string) ($currencyRow['code'] ?? ''),
+                ], true)) {
+                    $currencyInfo = $currencyRow;
+                    break;
+                }
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
         return view('portal/service-details', [
             'service' => $record,
             'serviceId' => $service,
             'clientId' => $data['clientId'],
+            'currencyInfo' => $currencyInfo,
         ]);
     }
 
