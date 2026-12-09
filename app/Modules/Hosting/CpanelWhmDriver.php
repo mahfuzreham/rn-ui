@@ -61,7 +61,7 @@ final class CpanelWhmDriver implements HostingPanelDriver
 
     public function terminateAccount(string $remoteId): array
     {
-        return $this->call('removeacct', ['user' => $this->usernameFor($remoteId), ' keepdns' => 0]);
+        return $this->call('removeacct', ['user' => $this->usernameFor($remoteId), 'keepdns' => 0]);
     }
 
     public function changePackage(string $remoteId, string $package): array
