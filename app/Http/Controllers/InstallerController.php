@@ -133,7 +133,7 @@ final class InstallerController
     }
 
 
-    public function checkWhmcsPermissions(Request $request): \\Illuminate\\Http\\JsonResponse
+    public function checkWhmcsPermissions(Request $request): \Illuminate\Http\JsonResponse
     {
         if (is_file(storage_path('app/installed.lock'))) {
             return response()->json(['message' => 'Portal is already installed.'], 409);
@@ -175,7 +175,7 @@ final class InstallerController
                     'permission' => $action,
                     'status' => $success ? 'pass' : 'fail',
                     'purpose' => $purpose,
-                    'message' => $success ? 'Permission/API action passed.' : (string) ($data['message'] ?? $data['message'] ?? 'API action failed; check role permission, credential and IP allowlist.'),
+                    'message' => $success ? 'Permission/API action passed.' : (string) ($data['message'] ?? 'API action failed; check role permission, credential and IP allowlist.'),
                 ];
             } catch (Throwable $exception) {
                 report($exception);
