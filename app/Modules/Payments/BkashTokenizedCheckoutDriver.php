@@ -94,7 +94,7 @@ final class BkashTokenizedCheckoutDriver implements PaymentGatewayDriver
         if ($paymentId === '') throw new RuntimeException('Missing bKash paymentID in callback.');
         try {
             $executed = $this->api('/tokenized/checkout/execute', ['paymentID' => $paymentId]);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $executed = [];
         }
         if (($executed['transactionStatus'] ?? '') !== 'Completed') {
