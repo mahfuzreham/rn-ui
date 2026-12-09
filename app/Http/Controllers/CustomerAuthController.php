@@ -75,7 +75,12 @@ final class CustomerAuthController
             $request->session()->forget('billing_customer_id');
             return redirect()->route('customer.login');
         }
-        return view('customer.dashboard', ['customer' => $customer]);
+        return view('customer.dashboard', [
+            'customer' => $customer,
+            'orders' => DB::table('billing_orders')->where('customer_id', $id)->orderByDesc('id')->limit(20)->get(),
+            'invoices' => DB::table('billing_invoices')->where('customer_id', $id)->orderByDesc('id')->limit(20)->get(),
+            'services' => DB::table('billing_services')->where('customer_id', $id)->orderByDesc('id')->limit(50)->get(),
+        ]);
     }
 
     public function logout(Request $request): RedirectResponse
