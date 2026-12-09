@@ -1,12 +1,27 @@
 @extends('layouts.app')
-@section('title','Services')
-@section('breadcrumb','Services')
+@section('title','My services')
+@section('breadcrumb','My services')
 @section('content')
-<div class="eyebrow">YOUR PRODUCTS</div><h1 class="page-title">Services</h1><p class="page-intro">Manage your hosting plans and active services.</p>
-<div class="panel data-panel">
-    <div class="panel-heading"><div><h2>All services</h2><p class="muted">{{ count($services) }} services in your account</p></div><a class="primary-button" style="text-decoration:none" href="{{ route('orders') }}">Order a service +</a></div>
-    @forelse($services as $service)
-    <div class="data-row"><div><strong>{{ $service['name'] ?? $service['product'] ?? 'Hosting service' }}</strong><small>{{ $service['domain'] ?? 'Service #'.($service['id'] ?? '—') }}</small><a class="row-action" href="{{ rtrim(config('whmcs.base_url'), '/') }}/clientarea.php?action=productdetails&id={{ urlencode((string)($service['id'] ?? '')) }}">Manage service ↗</a></div><span class="status-tag {{ strtolower($service['status'] ?? '') }}">{{ $service['status'] ?? 'Unknown' }}</span></div>
-    @empty<p class="empty-state">{{ ($api_errors['services'] ?? false) ? 'Services are temporarily unavailable. Please try again.' : 'You do not have any services yet.' }}</p>@endforelse
-</div>
+<div class="portal-page-heading"><div><div class="eyebrow">HOSTING & PRODUCTS</div><h1 class="page-title">My services</h1><p class="page-intro">View your hosting packages, service status and renewal information.</p></div><a class="green-button" href="{{ route('orders') }}">＋ Order new service</a></div>
+<section class="detail-card domain-list-card">
+    <div class="domain-toolbar"><div><h2>All services</h2><p class="muted">{{ count($services) }} service{{ count($services) === 1 ? '' : 's' }} in your account</p></div></div>
+    @if(($api_errors['services'] ?? false))
+        <div class="empty-state">Service information is temporarily unavailable. Please try again.</div>
+    @elseif(count($services))
+        <div class="responsive-table-wrap"><table class="portal-table"><thead><tr><th>Service</th><th>Primary domain</th><th>Registration date</th><th>Next due date</th><th>Status</th><th>Action</th></tr></thead><tbody>
+        @foreach($services as $service)
+            <tr>
+                <td><strong class="domain-name">{{ $service['name'] ?? $service['product'] ?? 'Hosting service' }}</strong><small class="table-subtext">#{{ $service['id'] ?? $service['serviceid'] ?? '—' }}</small></td>
+                <td>{{ $service['domain'] ?? '—' }}</td>
+                <td>{{ $service['regdate'] ?? '—' }}</td>
+                <td>{{ $service['nextduedate'] ?? '—' }}</td>
+                <td><span class="status-tag {{ strtolower($service['status'] ?? '') }}">{{ $service['status'] ?? 'Unknown' }}</span></td>
+                <td><a class="manage-button" href="{{ route('services.show',['service'=>(int)($service['id'] ?? $service['serviceid'] ?? 0)]) }}">Manage</a></td>
+            </tr>
+        @endforeach
+        </tbody></table></div>
+    @else
+        <div class="empty-state">You do not have any services yet. Choose a hosting plan to get started.</div>
+    @endif
+</section>
 @endsection
