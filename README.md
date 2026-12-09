@@ -27,7 +27,9 @@ Standalone Laravel 12 platform for ResellNom. The application owns its customer,
 - Admin order review and verified manual-payment recording with invoice allocation
 - Service records created after payment; service remains pending until actual provider provisioning
 - Daily recurring invoice scheduler with cycle keys to prevent duplicate renewal invoices
-- Built-in cPanel/WHM API driver and Spaceship registrar driver
+- Built-in cPanel/WHM API, Plesk XML API, Spaceship registrar, bKash Tokenized Checkout and shurjoPay v2 drivers
+- Customer domain availability lookup through an enabled Spaceship registrar
+- Admin provisioning actions for paid cPanel/WHM and Plesk hosting services and asynchronous Spaceship domain registration
 - Plesk XML API hosting driver (requires server-specific compatibility testing)
 - Own database foundation for customers, products, services, domains, orders, invoices, invoice items, payments, allocations, credit ledger, support tickets and replies
 - Migration foundation for source inventory, batch checkpoints, legacy ID mapping and row errors
@@ -78,7 +80,7 @@ Driver contracts:
 - `DomainRegistrarDriver`: availability, register, transfer, renew, nameserver and contact updates
 - `NotificationDriver`: email, SMS and messaging channels
 
-Built-in provider adapters currently include cPanel/WHM, Plesk XML API and Spaceship. cPanel and Spaceship include a connection test path. Plesk requires testing against the exact installed Plesk version and subscription plan. Custom hosting panels and additional domain resellers are added as trusted drivers. Payment gateways (bKash, Nagad, ShurjoPay, Stripe) still require their merchant API adapters and credentials; a saved gateway configuration is not a live checkout integration.
+Built-in provider adapters currently include cPanel/WHM, Plesk XML API, Spaceship, bKash Tokenized Checkout and shurjoPay v2. cPanel, Plesk, Spaceship and the two payment drivers expose credential tests. Provider sandbox credentials and exact panel versions must be tested before live mode. Spaceship registration is asynchronous and requires merchant contact IDs. Custom hosting panels and additional domain resellers are added as trusted drivers. Nagad and Stripe still require their merchant-specific adapters and credentials; a saved gateway configuration is not a live checkout integration.
 
 ## WHMCS historical migration
 
