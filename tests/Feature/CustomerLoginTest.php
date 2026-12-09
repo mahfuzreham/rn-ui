@@ -27,7 +27,7 @@ class CustomerLoginTest extends TestCase
         ]);
 
         Http::fakeSequence()
-            ->push(['data' => ['email' => 'client@example.com', 'firstname' => 'Test', 'lastname' => 'Client', 'clients' => []]], 200)
+            ->push(['data' => ['email' => 'client@example.com', 'firstname' => 'Test', 'lastname' => 'Client', 'clients' => [['uuid' => 'test-client-uuid', 'selected' => true]]]], 200)
             ->push(['result' => 'success', 'client' => ['userid' => 246]], 200);
 
         $this->post('/login', ['email' => 'client@example.com', 'password' => 'secret123'])
