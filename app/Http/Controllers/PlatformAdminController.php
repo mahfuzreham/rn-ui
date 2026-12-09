@@ -206,14 +206,17 @@ final class PlatformAdminController
 
     public function testIntegration(string $type, string $key): RedirectResponse
     {
-        abort_unless(in_array($type, ['panel', 'registrar'], true), 404);
-        $table = $type === 'panel' ? 'platform_hosting_panels' : 'platform_domain_registrars';
-        $keyColumn = $type === 'panel' ? 'panel_key' : 'registrar_key';
+        abort_unless(in_array($type, ['gateway', 'panel', 'registrar'], true), 404);
+        $table = match ($type) { 'gateway' => 'platform_payment_gateways', 'panel' => 'platform_hosting_panels', default => 'platform_domain_registrars' };
+        $keyColumn = match ($type) { 'gateway' => 'gateway_key', 'panel' => 'panel_key', default => 'registrar_key' };
         $record = DB::table($table)->where($keyColumn, $key)->first();
         abort_unless($record, 404);
         try {
             $credentials = $record->credentials_encrypted ? json_decode(Crypt::decryptString($record->credentials_encrypted), true, 512, JSON_THROW_ON_ERROR) : [];
-            if ($type === 'panel' && $record->driver === \\App\\Modules\\Hosting\\CpanelWhmDriver::class) {
+            if ($type === 'gateway' && $record->driver === \\App\\Modules\\Payments\\BkashTokenizedCheckoutDriver::class) {
+                $driver = new \\App\\Modules\\Payments\\BkashTokenizedCheckoutDriver((string) ($credentials['app_key'] ?? ''), (string) ($credentials['app_secret'] ?? ''), (string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''), (bool) $record->test_mode);
+                $driver->testConnection();
+            } elseif ($type === 'panel' && $record->driver === \\App\\Modules\\Hosting\\CpanelWhmDriver::class) {
                 $driver = new \\App\\Modules\\Hosting\\CpanelWhmDriver((string) $record->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['token'] ?? ''));
                 $driver->testConnection();
             } elseif ($type === 'registrar' && $record->driver === \\App\\Modules\\Domains\\SpaceshipRegistrarDriver::class) {
