@@ -44,7 +44,7 @@ final class ServiceController
         $package = (string) ($config['package'] ?? $config['whm_package'] ?? '');
         abort_unless($package !== '', 422, 'Set package or whm_package in the product configuration JSON.');
         abort_unless($record->domain, 422, 'Customer domain is missing.');
-        $username = 'rn' . $record->id . Str::lower(Str::random(4));
+        $username = substr('rn' . base_convert((string) $record->id, 10, 36) . Str::lower(Str::random(4)), 0, 16);
         $password = Str::random(28) . 'A1!';
         $driver = new CpanelWhmDriver((string) $panel->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['token'] ?? ''));
         $result = $driver->createAccount([
