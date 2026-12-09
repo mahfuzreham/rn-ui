@@ -21,7 +21,7 @@
                 @foreach($domains as $domain)
                     @php
                         $dueRaw = $domain['nextduedate'] ?? $domain['expirydate'] ?? null;
-                        try { $daysLeft = $dueRaw ? (int) $today->copy()->startOfDay()->diffInDays(CarbonCarbon::parse($dueRaw)->startOfDay(), false) : null; } catch (Throwable) { $daysLeft = null; }
+                        try { $daysLeft = $dueRaw ? (int) $today->copy()->startOfDay()->diffInDays(\Carbon\Carbon::parse($dueRaw)->startOfDay(), false) : null; } catch (\Throwable) { $daysLeft = null; }
                         $remainingPct = $daysLeft === null ? 0 : max(3, min(100, ($daysLeft / 365) * 100));
                         $barClass = $daysLeft !== null && $daysLeft <= 30 ? 'urgent' : ($daysLeft !== null && $daysLeft <= 90 ? 'warning' : 'healthy');
                         $domainName = $domain['domainname'] ?? $domain['domain'] ?? 'Domain';
