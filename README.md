@@ -15,7 +15,7 @@ Standalone Laravel 12 platform for ResellNom. The application owns its customer,
 ## Current implementation
 
 - Standalone platform admin login backed by `platform_admins`
-- Native customer registration, login, logout, product catalog and client dashboard backed by `billing_customers`
+- Native customer registration, login, logout, password reset, product catalog and client dashboard backed by `billing_customers`
 - Integration configuration screens for payment gateways, hosting panels and domain registrars; secrets encrypted at rest and integrations default disabled
 - Admin dashboard and module registry
 - Module types: domain registrar, hosting panel, payment gateway, notification and general addon
