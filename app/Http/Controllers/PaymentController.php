@@ -121,7 +121,7 @@ final class PaymentController
                 }
             });
             return redirect()->route('customer.dashboard')->with('status', 'shurjoPay payment verified. Your service is awaiting provisioning.');
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
             return redirect()->route('customer.dashboard')->withErrors(['payment' => 'shurjoPay payment is not yet verified. Contact support before retrying checkout.']);
         }
@@ -185,7 +185,7 @@ final class PaymentController
                 }
             });
             return redirect()->route('customer.dashboard')->with('status', 'bKash payment verified. Your service is awaiting provisioning.');
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
             return redirect()->route('customer.dashboard')->withErrors(['payment' => 'We could not verify the payment yet. Contact support with your bKash payment reference; do not pay again until checked.']);
         }
