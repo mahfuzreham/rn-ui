@@ -33,6 +33,11 @@ final class CpanelWhmDriver implements HostingPanelDriver
         return $json;
     }
 
+    public function testConnection(): array
+    {
+        return $this->call('listaccts', ['searchtype' => 'user', 'search' => $this->username]);
+    }
+
     public function createAccount(array $service, array $credentials = []): array
     {
         $username = (string) ($service['username'] ?? '');
