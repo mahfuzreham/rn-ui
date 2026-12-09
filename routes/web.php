@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PlatformAdminController;
+use App\Http\Controllers\CustomerAuthController;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use Illuminate\Support\Facades\Route;
 
