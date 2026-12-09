@@ -38,7 +38,7 @@ final class ServiceController
         abort_unless($record, 404);
         abort_unless($record->status === 'pending' && $record->service_type === 'domain' && $record->domain, 409, 'Only pending domain services can be registered.');
         $registrar = DB::table('platform_domain_registrars')->where('registrar_key', $data['registrar_key'])->where('enabled', true)->first();
-        abort_unless($registrar && $registrar->driver === \App\\Modules\\Domains\\SpaceshipRegistrarDriver::class, 422, 'Select an enabled Spaceship registrar.');
+        abort_unless($registrar && $registrar->driver === \App\Modules\Domains\SpaceshipRegistrarDriver::class, 422, 'Select an enabled Spaceship registrar.');
         $credentials = json_decode(Crypt::decryptString($registrar->credentials_encrypted), true, 512, JSON_THROW_ON_ERROR);
         $config = json_decode(DB::table('billing_products')->where('id', $record->product_id)->value('configuration') ?? '{}', true) ?: [];
         $contacts = [
@@ -47,7 +47,7 @@ final class ServiceController
             'tech' => (string) ($credentials['tech_contact_id'] ?? $credentials['registrant_contact_id'] ?? ''),
             'billing' => (string) ($credentials['billing_contact_id'] ?? $credentials['registrant_contact_id'] ?? ''),
         ];
-        $driver = new \App\\Modules\\Domains\\SpaceshipRegistrarDriver((string) ($credentials['api_key'] ?? ''), (string) ($credentials['api_secret'] ?? ''));
+        $driver = new \App\Modules\Domains\SpaceshipRegistrarDriver((string) ($credentials['api_key'] ?? ''), (string) ($credentials['api_secret'] ?? ''));
         $result = $driver->registerDomain([
             'domain' => $record->domain, 'years' => (int) ($config['registration_years'] ?? 1),
             'auto_renew' => (bool) ($config['auto_renew'] ?? false),
@@ -69,12 +69,12 @@ final class ServiceController
         $record = DB::table('billing_services')->where('id', $service)->first();
         abort_unless($record && $record->service_type === 'domain' && $record->registrar_key, 404);
         $registrar = DB::table('platform_domain_registrars')->where('registrar_key', $record->registrar_key)->first();
-        abort_unless($registrar && $registrar->driver === \App\\Modules\\Domains\\SpaceshipRegistrarDriver::class, 422);
+        abort_unless($registrar && $registrar->driver === \App\Modules\Domains\SpaceshipRegistrarDriver::class, 422);
         $credentials = json_decode(Crypt::decryptString($registrar->credentials_encrypted), true, 512, JSON_THROW_ON_ERROR);
         $meta = json_decode($record->service_metadata ?? '{}', true) ?: [];
         $operationId = (string) ($meta['async_operation_id'] ?? '');
         abort_unless($operationId !== '', 409, 'No pending Spaceship operation ID is stored.');
-        $driver = new \App\\Modules\\Domains\\SpaceshipRegistrarDriver((string) ($credentials['api_key'] ?? ''), (string) ($credentials['api_secret'] ?? ''));
+        $driver = new \App\Modules\Domains\SpaceshipRegistrarDriver((string) ($credentials['api_key'] ?? ''), (string) ($credentials['api_secret'] ?? ''));
         $result = $driver->checkOperation($operationId);
         $state = strtolower((string) data_get($result, 'data.status', 'pending'));
         if ($state === 'success') {
@@ -107,7 +107,7 @@ final class ServiceController
         abort_unless($record, 404);
         abort_unless($record->status === 'pending' && $record->service_type === 'hosting', 409, 'Only pending hosting services can be provisioned by this action.');
         $panel = DB::table('platform_hosting_panels')->where('panel_key', $data['panel_key'])->where('enabled', true)->first();
-        abort_unless($panel && $panel->driver === \App\\Modules\\Hosting\\PleskXmlApiDriver::class, 422, 'Select an enabled Plesk integration.');
+        abort_unless($panel && $panel->driver === \App\Modules\Hosting\PleskXmlApiDriver::class, 422, 'Select an enabled Plesk integration.');
         $credentials = json_decode(Crypt::decryptString($panel->credentials_encrypted), true, 512, JSON_THROW_ON_ERROR);
         $config = json_decode($record->product_configuration ?? '{}', true) ?: [];
         $package = (string) ($config['package'] ?? $config['plesk_plan'] ?? '');
@@ -116,7 +116,7 @@ final class ServiceController
         abort_unless($record->domain, 422, 'Customer domain is missing.');
         $username = substr('rn' . base_convert((string) $record->id, 10, 36) . Str::lower(Str::random(4)), 0, 16);
         $password = Str::random(28) . 'A1!';
-        $driver = new \App\\Modules\\Hosting\\PleskXmlApiDriver((string) $panel->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''));
+        $driver = new \App\Modules\Hosting\PleskXmlApiDriver((string) $panel->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''));
         $result = $driver->createAccount(['username' => $username, 'domain' => $record->domain, 'package' => $package, 'ip_address' => $ip], ['password' => $password]);
         DB::table('billing_services')->where('id', $record->id)->update([
             'status' => 'active', 'username' => $username, 'remote_id' => $record->domain, 'panel_key' => $panel->panel_key,
@@ -134,7 +134,7 @@ final class ServiceController
                 'mail.mailers.smtp.password' => $mail->password_encrypted ? Crypt::decryptString($mail->password_encrypted) : null,
                 'mail.from.address' => $mail->from_address, 'mail.from.name' => $mail->from_name,
             ]);
-            Mail::raw("Your Plesk hosting account has been created.\\nDomain: {$record->domain}\\nFTP username: {$username}\\nTemporary password: {$password}\\nPanel: {$panel->base_url}\\nPlease change your password immediately.", function ($message) use ($record): void {
+            Mail::raw("Your Plesk hosting account has been created.\nDomain: {$record->domain}\nFTP username: {$username}\nTemporary password: {$password}\nPanel: {$panel->base_url}\nPlease change your password immediately.", function ($message) use ($record): void {
                 $message->to($record->email)->subject('Your ResellNom hosting account is ready');
             });
             return back()->with('status', 'Plesk subscription provisioned and login details emailed to the customer.');
