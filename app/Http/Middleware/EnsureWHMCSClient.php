@@ -19,7 +19,7 @@ final class EnsureWHMCSClient
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->away(rtrim((string) config('whmcs.base_url'), '/') . '/clientarea.php');
+            return redirect()->guest(route('login'));
         }
 
         return $next($request);
