@@ -20,10 +20,10 @@
         <div class="nav-label">YOUR ACCOUNT</div>
         <nav class="nav-menu" aria-label="Main navigation">
             <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="nav-icon">⌂</span><span>Overview</span></a>
-            <a class="nav-link" href="{{ route('services') }}"><span class="nav-icon">▤</span><span>Services</span></a>
-            <a class="nav-link" href="{{ route('domains') }}"><span class="nav-icon">◎</span><span>Domains</span></a>
-            <a class="nav-link" href="{{ route('invoices') }}"><span class="nav-icon">▧</span><span>Invoices</span></a>
-            <a class="nav-link {{ request()->routeIs('tickets.*') ? 'active' : '' }}" href="{{ route('support.index') }}" class="{{ request()->routeIs('support.*') || request()->routeIs('tickets.*') ? 'active' : '' }}"><span class="nav-icon">◌</span><span>Support</span></a>
+            <a class="nav-link {{ request()->routeIs('services') ? 'active' : '' }}" href="{{ route('services') }}"><span class="nav-icon">▤</span><span>Services</span></a>
+            <a class="nav-link {{ request()->routeIs('domains') ? 'active' : '' }}" href="{{ route('domains') }}"><span class="nav-icon">◎</span><span>Domains</span></a>
+            <a class="nav-link {{ request()->routeIs('invoices') ? 'active' : '' }}" href="{{ route('invoices') }}"><span class="nav-icon">▧</span><span>Invoices</span></a>
+            <a class="nav-link {{ request()->routeIs('support.*') || request()->routeIs('tickets.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><span class="nav-icon">◌</span><span>Support</span></a>
             <a class="nav-link {{ request()->routeIs('orders') ? 'active' : '' }}" href="{{ route('orders') }}"><span class="nav-icon">＋</span><span>Order services</span></a>
             <a class="nav-link {{ request()->routeIs('student-discount') ? 'active' : '' }}" href="{{ route('student-discount') }}"><span class="nav-icon">◇</span><span>Student discount</span></a>
         </nav>
