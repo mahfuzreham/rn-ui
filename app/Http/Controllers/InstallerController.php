@@ -50,7 +50,7 @@ final class InstallerController
                 ->acceptJson()
                 ->connectTimeout(8)
                 ->timeout(20)
-                ->withOptions(['verify' => true])
+                ->withOptions(['verify' => true, 'curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
                 ->post($apiUrl, [
                     'identifier' => $validated['whmcs_identifier'],
                     'secret' => $validated['whmcs_secret'],
