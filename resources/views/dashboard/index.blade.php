@@ -53,7 +53,7 @@
                 <span class="status-tag">{{ $service['status'] ?? 'Unknown' }}</span>
             </div>
         @empty
-            <p class="empty-state">{{ $errors['services'] ? 'Unable to load services. Check WHMCS API permissions.' : 'No hosting services found.' }}</p>
+            <p class="empty-state">{{ $api_errors['services'] ? 'Unable to load services. Check WHMCS API permissions.' : 'No hosting services found.' }}</p>
         @endforelse
     </article>
 
@@ -65,7 +65,7 @@
                 <span class="status-tag">{{ $domain['status'] ?? 'Unknown' }}</span>
             </div>
         @empty
-            <p class="empty-state">{{ $errors['domains'] ? 'Unable to load domains. Check WHMCS API permissions.' : 'No domains found.' }}</p>
+            <p class="empty-state">{{ $api_errors['domains'] ? 'Unable to load domains. Check WHMCS API permissions.' : 'No domains found.' }}</p>
         @endforelse
     </article>
 
@@ -77,7 +77,7 @@
                 <span class="status-tag">{{ $invoice['status'] ?? 'Unknown' }}</span>
             </div>
         @empty
-            <p class="empty-state">{{ $errors['invoices'] ? 'Unable to load invoices. Check WHMCS API permissions.' : 'No invoices found.' }}</p>
+            <p class="empty-state">{{ $api_errors['invoices'] ? 'Unable to load invoices. Check WHMCS API permissions.' : 'No invoices found.' }}</p>
         @endforelse
     </article>
 
@@ -89,7 +89,7 @@
                 <span class="status-tag">{{ $ticket['status'] ?? 'Unknown' }}</span>
             </div>
         @empty
-            <p class="empty-state">{{ $errors['tickets'] ? 'Unable to load tickets. Check WHMCS API permissions.' : 'No support tickets found.' }}</p>
+            <p class="empty-state">{{ $api_errors['tickets'] ? 'Unable to load tickets. Check WHMCS API permissions.' : 'No support tickets found.' }}</p>
         @endforelse
     </article>
 </div>
