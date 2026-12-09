@@ -25,6 +25,7 @@ Route::middleware('whmcs.client')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/logout', [SSOController::class, 'logout'])->name('logout');
     Route::get('/services', [PortalPageController::class, 'services'])->name('services');
+    Route::get('/services/{service}', [PortalPageController::class, 'serviceDetails'])->whereNumber('service')->name('services.show');
     Route::get('/domains', [PortalPageController::class, 'domains'])->name('domains');
     Route::get('/invoices', [PortalPageController::class, 'invoices'])->name('invoices');
     Route::get('/support', [PortalPageController::class, 'support'])->name('support.index');
