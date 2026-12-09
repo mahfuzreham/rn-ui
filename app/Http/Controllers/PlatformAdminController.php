@@ -51,7 +51,7 @@ final class PlatformAdminController
 
         DB::table('platform_admins')->where('id', $admin->id)->update(['last_login_at' => now(), 'updated_at' => now()]);
         $request->session()->regenerate();
-        $request->session()->put('platform_admin_id', (int) $admin->id);
+        $request->session()->put('platform_admin_id', (int) $admin->id);\n        $request->session()->put('platform_admin_last_activity', now()->timestamp);
         return redirect()->route('admin.dashboard');
     }
 
