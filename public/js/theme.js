@@ -26,8 +26,8 @@
             button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
             button.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
             button.innerHTML = dark
-                ? '<span class="theme-toggle-icon" aria-hidden="true">☀</span><span>Light mode</span>'
-                : '<span class="theme-toggle-icon" aria-hidden="true">☾</span><span>Dark mode</span>';
+                ? '<span class="theme-toggle-icon" aria-hidden="true">☀</span>'
+                : '<span class="theme-toggle-icon" aria-hidden="true">☾</span>';
         }
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', selected === 'dark' ? '#101729' : '#ffffff');
