@@ -14,7 +14,7 @@ use Throwable;
 
 final class PortalAdminController
 {
-    public function login(): View { return view('admin.login'); }
+    public function login(Request $request): View|RedirectResponse\n    {\n        if ($request->session()->boolean('portal_admin')) return redirect()->route('admin.settings');\n        return view('admin.login');\n    }
 
     public function authenticate(Request $request): RedirectResponse
     {
@@ -25,7 +25,7 @@ final class PortalAdminController
             return back()->withErrors(['password'=>'Invalid admin password.']);
         }
         $request->session()->regenerate();
-        $request->session()->put('portal_admin', true);
+        $request->session()->put('portal_admin', true);\n        $request->session()->put('portal_admin_last_activity', now()->timestamp);
         return redirect()->route('admin.settings');
     }
 
