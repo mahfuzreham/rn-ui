@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -122,7 +121,17 @@ final class CustomerAuthController
             return redirect()->route('login')->withErrors(['login' => 'Your WHMCS user is authenticated, but a matching billing client could not be resolved. Contact support.']);
         }
 
-        if ($apiState !== '') {\n            try {\n                Http::withHeaders(['X-Api-State' => $apiState])->connectTimeout(5)->timeout(8)\n                    ->withOptions(['verify' => (bool) config('whmcs.verify_ssl', true)])\n                    ->delete($this->apiBase().'/user/session');\n            } catch (Throwable $exception) {\n                report($exception);\n            }\n        }\n\n        $request->session()->forget(['whmcs_login_api_state', 'whmcs_login_email']);
+        if ($apiState !== '') {
+            try {
+                Http::withHeaders(['X-Api-State' => $apiState])->connectTimeout(5)->timeout(8)
+                    ->withOptions(['verify' => (bool) config('whmcs.verify_ssl', true)])
+                    ->delete($this->apiBase().'/user/session');
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        $request->session()->forget(['whmcs_login_api_state', 'whmcs_login_email']);
         $request->session()->regenerate();
         $request->session()->put('whmcs_client_id', $clientId);
         $request->session()->put('whmcs_authenticated_at', time());
