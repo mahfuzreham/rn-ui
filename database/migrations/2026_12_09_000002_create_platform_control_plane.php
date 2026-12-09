@@ -34,22 +34,6 @@ return new class extends Migration
             $table->primary(['admin_id', 'role_id']);
         });
 
-        Schema::create('platform_customers', function (Blueprint $table): void {
-            $table->id();
-            $table->string('email')->unique();
-            $table->string('password');
-            $table->string('first_name', 120)->nullable();
-            $table->string('last_name', 120)->nullable();
-            $table->string('company_name')->nullable();
-            $table->string('phone', 40)->nullable();
-            $table->string('status', 24)->default('pending');
-            $table->string('currency_code', 3)->default('BDT');
-            $table->string('language', 12)->default('en');
-            $table->timestamp('email_verified_at')->nullable();
-            $table->rememberToken();
-            $table->timestamps();
-        });
-
         Schema::create('platform_settings', function (Blueprint $table): void {
             $table->id();
             $table->string('setting_key', 120)->unique();
@@ -127,7 +111,7 @@ return new class extends Migration
         foreach ([
             'platform_domain_registrars', 'platform_hosting_panels',
             'platform_mail_settings', 'platform_payment_gateways',
-            'platform_modules', 'platform_settings', 'platform_customers',
+            'platform_modules', 'platform_settings',
             'platform_admin_role', 'platform_roles', 'platform_admins',
         ] as $table) {
             Schema::dropIfExists($table);
