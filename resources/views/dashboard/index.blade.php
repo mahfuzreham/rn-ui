@@ -8,6 +8,11 @@
     $hasSyncIssue = in_array(true, $api_errors ?? [], true);
     $upcoming = collect($services)->filter(fn($item) => !empty($item['nextduedate']))->sortBy('nextduedate')->take(3);
 @endphp
+@if(($portalFeatures['promotions'] ?? true) && !empty($portalPromotions))
+@foreach($portalPromotions as $promo)
+<section class="notice notice-soft promotion-notice"><div><strong>{{ $promo['title'] }}</strong><span>{{ $promo['description'] }}</span>@if(!empty($promo['code']))<small>Use code: <b>{{ $promo['code'] }}</b></small>@endif</div>@if(!empty($promo['url']))<a class="primary-button" href="{{ $promo['url'] }}" target="_blank" rel="noopener noreferrer">View offer →</a>@endif</section>
+@endforeach
+@endif
 <section class="welcome-banner">
     <div class="welcome-copy">
         <span class="welcome-kicker">YOUR HOSTING WORKSPACE</span>
