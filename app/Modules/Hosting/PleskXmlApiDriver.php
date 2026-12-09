@@ -39,11 +39,6 @@ final class PleskXmlApiDriver implements HostingPanelDriver
 
     public function testConnection(): array
     {
-        return $this->xml('<packet version="1.6.9.1"><webspace><get><filter><name>__resellnom_connection_test__.invalid</name></filter><dataset><gen_info/></dataset></get></webspace></packet>');
-    }
-
-    public function testConnection(): array
-    {
         $response = Http::withBasicAuth($this->username, $this->password)->acceptJson()->timeout(20)->connectTimeout(8)
             ->get(rtrim($this->baseUrl, '/') . '/api/v2/domains');
         if (!$response->successful()) throw new RuntimeException('Plesk REST API connection failed: ' . $response->status());
