@@ -1,21 +1,14 @@
 @extends('layouts.app')
-@section('title','Student discount')
-@section('breadcrumb','Student discount')
+@section('title','Student Discount')
+@section('breadcrumb','Student Discount')
 @section('content')
 <div class="eyebrow">EXCLUSIVE STUDENT BENEFIT</div>
-<h1 class="page-title">Make more room to learn.</h1>
-<p class="page-intro">Special savings for eligible students on hosting and domain services.</p>
-<article class="panel student-panel">
-    <div>
-        <div class="eyebrow">STUDENT DISCOUNT</div>
-        <h2 style="font:800 23px 'Manrope',sans-serif;margin:8px 0">Your next idea deserves a place online.</h2>
-        <p>Apply for student discounts and complete your eligibility verification through our secure student discount service.</p>
-        @if($addonUrl)
-            <a class="primary-button" style="display:inline-block;text-decoration:none;margin-top:9px" href="{{ $addonUrl }}">Apply for student discount →</a>
-        @else
-            <div class="notice" style="margin:15px 0 0"><strong>Applications are temporarily unavailable.</strong><span>Please contact customer support for assistance.</span></div>
-        @endif
-    </div>
-    <div class="student-symbol">✦</div>
+<h1 class="page-title">Student Discount</h1>
+<p class="page-intro">Make more room to learn with special savings on hosting and domain services.</p>
+<article class="student-hero-card">
+ <div class="student-hero-copy"><span class="student-chip">RESSELLNOM STUDENT PROGRAM</span><h2>Your next big idea<br>deserves a place online.</h2><p>Are you a student building your portfolio, learning to code or launching your first project? Apply for student benefits through our secure verification process.</p>
+ @if($addonUrl)<a class="primary-button" href="{{ $addonUrl }}">Apply for Student Discount <span>→</span></a>@else<div class="notice"><strong>Applications are temporarily unavailable.</strong><span>Please contact customer support for assistance.</span></div>@endif
+ </div><div class="student-graphic" aria-hidden="true"><div class="student-cap">✦</div><div class="student-orbit">RN</div></div>
 </article>
+<section class="student-benefits"><article class="panel"><span>◇</span><h3>Student-friendly hosting</h3><p>Build and publish your learning projects online.</p></article><article class="panel"><span>✓</span><h3>Eligibility verification</h3><p>Submit your application through our secure student service.</p></article><article class="panel"><span>↗</span><h3>Grow your portfolio</h3><p>Give your ideas and projects a home on the web.</p></article></section>
 @endsection
