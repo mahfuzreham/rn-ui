@@ -25,6 +25,7 @@ Route::middleware('whmcs.client')->group(function (): void {
     Route::post('/orders', [PortalActionController::class, 'placeOrder'])->middleware('throttle:5,1')->name('orders.submit');
     Route::get('/invoices/{invoice}/pay', [PortalActionController::class, 'payInvoice'])->whereNumber('invoice')->name('invoices.pay');
     Route::get('/support/new', [PortalActionController::class, 'tickets'])->name('tickets.create');
+    Route::get('/support/{ticket}', [PortalActionController::class, 'showTicket'])->whereNumber('ticket')->name('tickets.show');
     Route::post('/support', [PortalActionController::class, 'openTicket'])->middleware('throttle:5,1')->name('tickets.submit');
     Route::post('/support/{ticket}/reply', [PortalActionController::class, 'replyTicket'])->whereNumber('ticket')->middleware('throttle:5,1')->name('tickets.reply');
     Route::get('/student-discount', [PortalActionController::class, 'studentDiscount'])->name('student-discount');
