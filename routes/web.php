@@ -4,7 +4,17 @@ use App\Http\Controllers\PlatformAdminController;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('admin.login'))->name('home');
+Route::get('/', fn () => redirect()->route('customer.login'))->name('home');
+
+Route::prefix('client')->name('customer.')->group(function (): void {
+    Route::get('/login', [CustomerAuthController::class, 'login'])->name('login');
+    Route::post('/login', [CustomerAuthController::class, 'authenticate'])->middleware('throttle:5,1')->name('authenticate');
+    Route::get('/register', [CustomerAuthController::class, 'register'])->name('register');
+    Route::post('/register', [CustomerAuthController::class, 'store'])->middleware('throttle:3,1')->name('store');
+    Route::get('/', [CustomerAuthController::class, 'dashboard'])->name('dashboard');
+    Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
+});
+
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [PlatformAdminController::class, 'login'])->name('login');
