@@ -15,13 +15,20 @@ Standalone Laravel 12 platform for ResellNom. The application owns its customer,
 ## Current implementation
 
 - Standalone platform admin login backed by `platform_admins`
-- Native customer registration, login, logout and client dashboard backed by `billing_customers`
+- Native customer registration, login, logout, product catalog and client dashboard backed by `billing_customers`
 - Integration configuration screens for payment gateways, hosting panels and domain registrars; secrets encrypted at rest and integrations default disabled
 - Admin dashboard and module registry
 - Module types: domain registrar, hosting panel, payment gateway, notification and general addon
 - Module registration does not execute arbitrary uploaded PHP; a trusted driver class must be installed and reviewed before activation
 - SMTP host, port, TLS/SSL, username and encrypted password configuration
 - SMTP test email
+- Admin product catalogue and pricing for hosting, domains, VPS, dedicated servers and SSL
+- Customer order submission with automatic invoice creation
+- Admin order review and verified manual-payment recording with invoice allocation
+- Service records created after payment; service remains pending until actual provider provisioning
+- Daily recurring invoice scheduler with cycle keys to prevent duplicate renewal invoices
+- Built-in cPanel/WHM API driver and Spaceship registrar driver
+- Plesk XML API hosting driver (requires server-specific compatibility testing)
 - Own database foundation for customers, products, services, domains, orders, invoices, invoice items, payments, allocations, credit ledger, support tickets and replies
 - Migration foundation for source inventory, batch checkpoints, legacy ID mapping and row errors
 - WHMCS dump inventory command; source DB is separate and must be SELECT-only
@@ -64,14 +71,14 @@ Point the billing domain document root to `public/`. Keep `.env`, source dumps a
 
 Register module metadata in Admin > Modules. Drivers are trusted PHP classes deployed with the application, not arbitrary PHP uploaded through the admin UI.
 
-Planned driver contracts:
+Driver contracts:
 
 - `PaymentGatewayDriver`: create checkout, verify callback/webhook, refund, query transaction
 - `HostingPanelDriver`: create/suspend/unsuspend/terminate service, change package, usage/status
 - `DomainRegistrarDriver`: availability, register, transfer, renew, nameserver and contact updates
 - `NotificationDriver`: email, SMS and messaging channels
 
-Initial integration targets: cPanel/WHM, Plesk, custom hosting panels, bKash, Nagad, ShurjoPay, Stripe and manual bank transfer. Each driver must be implemented and tested against the provider's official API before it can be activated. No integration is claimed complete merely because its module is registered.
+Built-in provider adapters currently include cPanel/WHM, Plesk XML API and Spaceship. cPanel and Spaceship include a connection test path. Plesk requires testing against the exact installed Plesk version and subscription plan. Custom hosting panels and additional domain resellers are added as trusted drivers. Payment gateways (bKash, Nagad, ShurjoPay, Stripe) still require their merchant API adapters and credentials; a saved gateway configuration is not a live checkout integration.
 
 ## WHMCS historical migration
 
@@ -97,4 +104,4 @@ Do not upload database dumps or customer records to GitHub/chat. Never write to 
 
 ## Status
 
-This repository is in active conversion from the former WHMCS-connected portal. The admin foundation and initial standalone schema are being added incrementally. Customer-facing order, invoice, payment and service workflows; password recovery and email verification; full role/permission management; executable addon lifecycle; concrete payment drivers; registrar drivers; cPanel/Plesk provisioning drivers; complete addon migration mappings and end-to-end tests remain implementation work. Do not use it as a production WHMCS replacement until those items are completed and tested.
+This repository is in active conversion from the former WHMCS-connected portal. The admin foundation and initial standalone schema are being added incrementally. Password recovery and email verification; full role/permission management; executable addon lifecycle; live payment gateway checkout/webhook drivers; automatic cPanel/Plesk/registrar provisioning orchestration; complete addon migration mappings; and end-to-end tests remain implementation work. Do not use it as a production WHMCS replacement until those items are completed and tested.
