@@ -1,47 +1,63 @@
 <?php
 /**
- * ResellNom Laravel Portal SSO bridge for WHMCS.
+ * ResellNom Client Portal — WHMCS Client Area SSO bridge.
  *
- * Install this file in WHMCS: includes/hooks/resellnom-portal-sso.php
- * Set the same random shared secret in this file and Laravel .env:
- * WHMCS_SSO_SECRET="..."
+ * Install as WHMCS_ROOT/includes/hooks/resellnom-portal-sso.php.
+ * Replace the shared-secret placeholder with the exact value saved in the
+ * ResellNom Portal installer. Never commit a real secret to source control.
  */
 
 if (!defined('WHMCS')) {
     die('This file cannot be accessed directly');
 }
 
-add_hook('ClientAreaPrimaryNavbar', 1, function ($primaryNavbar) {
-    $clientId = isset($_SESSION['uid']) ? (int) $_SESSION['uid'] : 0;
+$portalBaseUrl = 'https://billing.resellnom.com';
+$sharedSecret = 'REPLACE_WITH_THE_EXACT_96_CHARACTER_SSO_SECRET_FROM_THE_PORTAL_INSTALLER';
 
-    if ($clientId < 1 || !is_object($primaryNavbar)) {
+add_hook('ClientAreaPrimaryNavbar', 1, function ($primaryNavbar) use ($portalBaseUrl, $sharedSecret) {
+    if (!is_object($primaryNavbar) || !method_exists($primaryNavbar, 'addChild')) {
         return;
     }
 
-    // Replace this placeholder with the exact same 64+ character secret in Laravel .env.
-    $sharedSecret = 'REPLACE_WITH_A_RANDOM_SECRET_OF_AT_LEAST_64_CHARACTERS';
+    // WHMCS exposes client context only for an authenticated client session.
+    $client = Menu::context('client');
+    if (is_object($client)) {
+        $clientId = (int) ($client->id ?? 0);
+    } elseif (is_array($client)) {
+        $clientId = (int) ($client['id'] ?? 0);
+    } else {
+        $clientId = 0;
+    }
 
-    if (strlen($sharedSecret) < 48 || str_contains($sharedSecret, 'REPLACE_WITH_')) {
+    if ($clientId < 1 || strlen($sharedSecret) < 48 ||
+        strpos($sharedSecret, 'REPLACE_WITH_') === 0) {
         return;
     }
 
-    $timestamp = time();
-    $nonce = bin2hex(random_bytes(16));
-    $payload = $clientId . '|' . $timestamp . '|' . $nonce;
-    $signature = hash_hmac('sha256', $payload, $sharedSecret);
+    if (parse_url($portalBaseUrl, PHP_URL_SCHEME) !== 'https' ||
+        parse_url($portalBaseUrl, PHP_URL_HOST) !== 'billing.resellnom.com') {
+        return;
+    }
 
-    $query = http_build_query([
-        'client_id' => $clientId,
-        'timestamp' => $timestamp,
-        'nonce' => $nonce,
-        'signature' => $signature,
-    ], '', '&', PHP_QUERY_RFC3986);
+    try {
+        $timestamp = time();
+        $nonce = bin2hex(random_bytes(16));
+        $payload = $clientId . '|' . $timestamp . '|' . $nonce;
+        $signature = hash_hmac('sha256', $payload, $sharedSecret);
+        $query = http_build_query(array(
+            'client_id' => $clientId,
+            'timestamp' => $timestamp,
+            'nonce' => $nonce,
+            'signature' => $signature,
+        ), '', '&', PHP_QUERY_RFC3986);
 
-    $portalUrl = 'https://billing.resellnom.com/sso/consume?' . $query;
-
-    $primaryNavbar->addChild('resellnomPortalDashboard', [
-        'label' => 'ResellNom Dashboard',
-        'uri' => $portalUrl,
-        'order' => 5,
-    ]);
+        $primaryNavbar->addChild('resellnomPortalDashboard', array(
+            'label' => 'ResellNom Client Portal',
+            'uri' => rtrim($portalBaseUrl, '/') . '/sso/consume?' . $query,
+            'order' => 5,
+        ));
+    } catch (Throwable $exception) {
+        // Fail closed: do not create an unsigned SSO link.
+        logActivity('ResellNom Portal SSO: secure login link generation failed.');
+    }
 });
