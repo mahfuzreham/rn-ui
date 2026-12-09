@@ -23,10 +23,10 @@
     $bwPct = $bwLimit > 0 ? min(100, $bwUsed / $bwLimit * 100) : 0;
     $formatBytes = static function(float $mb): string { return $mb >= 1024 ? number_format($mb / 1024, 2).' GB' : number_format($mb, 0).' MB'; };
 @endphp
-<div class="portal-page-heading"><div><div class="eyebrow">MY SERVICES / SERVICE DETAILS</div><h1 class="page-title">Service details</h1></div><a class="outline-button" href="{{ route('services') }}">← Back to services</a></div>
+<div class="portal-page-heading"><div><div class="eyebrow">MY SERVICES</div><h1 class="page-title">Service details</h1></div><a class="outline-button" href="{{ route('services') }}">← Back to services</a></div>
 
 <section class="detail-card">
-    <div class="detail-card-heading"><h2>Billing details</h2><span class="status-tag {{ strtolower($status) }}">{{ $status }}</span></div>
+    <div class="detail-card-heading"><h2>Billing Details</h2><span class="status-tag {{ strtolower($status) }}">{{ $status }}</span></div>
     <div class="detail-facts">
         <div class="detail-fact"><span class="fact-icon">▤</span><div><small>Service name</small><strong>{{ $name }}</strong></div></div>
         <div class="detail-fact"><span class="fact-icon">◎</span><div><small>Primary domain</small><strong>{{ $domain }}</strong></div></div>
@@ -40,18 +40,18 @@
 </section>
 
 <section class="detail-card">
-    <div class="detail-card-heading"><h2>Control panel access</h2></div>
+    <div class="detail-card-heading"><h2>Control Panel Login Details</h2></div>
     <div class="detail-facts detail-facts-four">
-        <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Control panel</small><a class="green-button" href="{{ route('tickets.create') }}">Request access help</a></div></div>
+        <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Control panel</small><a class="green-button" href="{{ route('tickets.create') }}">Login to Hosting Account</a></div></div>
         <div class="detail-fact"><span class="fact-icon">♙</span><div><small>Username</small><strong>{{ $service['username'] ?? 'Not available' }}</strong></div></div>
-        <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Password</small><strong class="muted">Protected for your security</strong></div></div>
-        <div class="detail-fact"><span class="fact-icon">♢</span><div><small>Security</small><a class="outline-button" href="{{ route('tickets.create') }}">Contact support</a></div></div>
+        <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Password</small><strong class="muted">••••••••</strong></div></div>
+        <div class="detail-fact"><span class="fact-icon">♢</span><div><small>Security</small><a class="outline-button" href="{{ route('tickets.create') }}">Change Password</a></div></div>
     </div>
-    <p class="detail-security-note">For your security, hosting passwords are never displayed here. Contact support if you need help accessing your control panel.</p>
+    <p class="detail-security-note">For your security, password details remain protected. Use the secure support process if you need to reset your hosting password.</p>
 </section>
 
 <section class="detail-card">
-    <div class="detail-card-heading"><h2>Server details</h2></div>
+    <div class="detail-card-heading"><h2>Server Details</h2></div>
     <div class="detail-facts detail-facts-four">
         <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Server name / FTP host</small><strong>{{ $server }}</strong></div></div>
         <div class="detail-fact"><span class="fact-icon">⌘</span><div><small>Server IP address</small><strong>{{ $ip }}</strong></div></div>
