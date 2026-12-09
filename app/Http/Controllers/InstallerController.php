@@ -132,6 +132,68 @@ final class InstallerController
         return redirect()->route('dashboard')->with('status', 'Portal configuration saved. Refresh Laravel configuration cache from Terminal.');
     }
 
+
+    public function checkWhmcsPermissions(Request $request): \Illuminate\Http\JsonResponse
+    {
+        if (is_file(storage_path('app/installed.lock'))) {
+            return response()->json(['message' => 'Portal is already installed.'], 409);
+        }
+
+        $validated = $request->validate([
+            'whmcs_base_url' => ['required', 'url', 'starts_with:https://'],
+            'whmcs_identifier' => ['required', 'string', 'max:255'],
+            'whmcs_secret' => ['required', 'string', 'max:255'],
+        ]);
+
+        $host = strtolower((string) parse_url($validated['whmcs_base_url'], PHP_URL_HOST));
+        $allowedHost = strtolower((string) config('whmcs.allowed_host', 'my.resellnom.com'));
+        if ($host !== $allowedHost) {
+            return response()->json(['message' => 'WHMCS host must be exactly '.$allowedHost.'.'], 422);
+        }
+
+        $apiUrl = 'https://' . $allowedHost . '/includes/api.php';
+        $tests = [
+            'GetCurrencies' => 'Required for installer connection validation and currency display.',
+            'GetProducts' => 'Required for the portal product catalogue and order page.',
+            'GetPaymentMethods' => 'Required to show available payment methods during order placement.',
+        ];
+        $results = [];
+
+        foreach ($tests as $action => $purpose) {
+            try {
+                $response = Http::asForm()->acceptJson()->connectTimeout(8)->timeout(20)
+                    ->withOptions(['verify' => true])
+                    ->post($apiUrl, [
+                        'identifier' => $validated['whmcs_identifier'],
+                        'secret' => $validated['whmcs_secret'],
+                        'action' => $action,
+                        'responsetype' => 'json',
+                    ]);
+                $data = $response->json();
+                $success = $response->successful() && is_array($data) && ($data['result'] ?? null) === 'success';
+                $results[] = [
+                    'permission' => $action,
+                    'status' => $success ? 'pass' : 'fail',
+                    'purpose' => $purpose,
+                    'message' => $success ? 'Permission/API action passed.' : (string) ($data['message'] ?? 'API action failed; check role permission, credential and IP allowlist.'),
+                ];
+            } catch (Throwable $exception) {
+                report($exception);
+                $results[] = [
+                    'permission' => $action,
+                    'status' => 'error',
+                    'purpose' => $purpose,
+                    'message' => 'Connection or verified HTTPS request failed.',
+                ];
+            }
+        }
+
+        return response()->json([
+            'results' => $results,
+            'note' => 'Client-specific actions (GetClientsDetails, GetClientsProducts, GetClientsDomains, GetInvoices, GetTickets, GetTicket, GetInvoice) and write actions (AddOrder, OpenTicket, AddTicketReply) cannot be safely tested here without a real test client and/or creating data. Grant them only if those portal features are enabled, then test with a WHMCS staging client.',
+        ]);
+    }
+
     private function requirements(): array
     {
         return [

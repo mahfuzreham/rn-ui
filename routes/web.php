@@ -10,6 +10,7 @@ use App\Http\Middleware\EnsurePortalAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/install', [InstallerController::class, 'show'])->middleware('throttle:10,1')->name('installer.show');
+Route::post('/install/check-whmcs', [InstallerController::class, 'checkWhmcsPermissions'])->middleware('throttle:5,1')->name('installer.check-whmcs');
 Route::post('/install', [InstallerController::class, 'install'])->middleware('throttle:5,1')->name('installer.install');
 Route::get('/sso/consume', [SSOController::class, 'consume'])->middleware('throttle:10,1')->name('sso.consume');
 

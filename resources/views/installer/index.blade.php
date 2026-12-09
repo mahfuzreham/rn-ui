@@ -75,7 +75,19 @@
                     <div class="field"><label for="whmcs_identifier">WHMCS API Identifier <span class="required">*</span></label><input id="whmcs_identifier" name="whmcs_identifier" type="text" value="{{ old('whmcs_identifier') }}" autocomplete="off" required></div>
                     <div class="field"><label for="whmcs_secret">WHMCS API Secret <span class="required">*</span></label><input id="whmcs_secret" name="whmcs_secret" type="password" autocomplete="new-password" required></div>
                 </div>
-                <div class="info"><strong>API permission required:</strong> Give the dedicated WHMCS API role at least <code>GetCurrencies</code> for the installer connection test. Restrict the API credential to Server B's outbound IP where supported.</div>
+                <div class="info">
+                    <strong>WHMCS API role permissions</strong>
+                    <p><b>Required for installer check:</b> <code>GetCurrencies</code></p>
+                    <p><b>Read permissions for portal features:</b> <code>GetClientsDetails</code>, <code>GetClientsProducts</code>, <code>GetClientsDomains</code>, <code>GetInvoices</code>, <code>GetInvoice</code>, <code>GetTickets</code>, <code>GetTicket</code>, <code>GetProducts</code>, <code>GetPaymentMethods</code>.</p>
+                    <p><b>Write permissions (only if enabling these actions):</b> <code>AddOrder</code>, <code>OpenTicket</code>, <code>AddTicketReply</code>.</p>
+                    <p>Restrict the API credential to Server B's outbound IP. Never use an unrestricted administrator credential.</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-5px 0 16px">
+                    <button class="btn btn-secondary" type="button" id="check-whmcs-btn" data-url="{{ route('installer.check-whmcs') }}">Check WHMCS API permissions</button>
+                    <span id="whmcs-check-status" class="help" role="status">Enter WHMCS URL, Identifier and Secret, then run the check.</span>
+                </div>
+                <div id="whmcs-check-results" class="checks" aria-live="polite" style="margin-bottom:16px"></div>
+                <p class="hint">The automated check tests GetCurrencies, GetProducts and GetPaymentMethods. Client-specific and write actions require a staging client or a controlled test transaction and are listed for manual verification.</p>
                 <div class="actions"><button class="btn btn-secondary" type="button" data-prev>← Back</button><button class="btn btn-primary" type="button" data-next>Continue →</button></div>
             </section>
 
@@ -113,6 +125,31 @@
         show(current+1);
     }));
     document.querySelectorAll('[data-prev]').forEach(button=>button.addEventListener('click',()=>show(current-1)));
+    const checkButton=document.getElementById('check-whmcs-btn');
+    if(checkButton){
+        checkButton.addEventListener('click',async()=>{
+            const status=document.getElementById('whmcs-check-status');
+            const output=document.getElementById('whmcs-check-results');
+            const url=document.getElementById('whmcs_base_url').value;
+            const identifier=document.getElementById('whmcs_identifier').value;
+            const secret=document.getElementById('whmcs_secret').value;
+            if(!url||!identifier||!secret){status.textContent='Enter WHMCS URL, API Identifier and API Secret first.';return;}
+            checkButton.disabled=true;status.textContent='Testing WHMCS API permissions…';output.innerHTML='';
+            try{
+                const response=await fetch(checkButton.dataset.url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({whmcs_base_url:url,whmcs_identifier:identifier,whmcs_secret:secret})});
+                const data=await response.json();
+                if(!response.ok) throw new Error(data.message||'Permission check failed.');
+                data.results.forEach(item=>{
+                    const row=document.createElement('div');row.className='check';
+                    const label=document.createElement('span');label.textContent=item.permission+' — '+item.purpose;
+                    const result=document.createElement('strong');result.className='state '+(item.status==='pass'?'pass':'fail');result.textContent=item.status.toUpperCase();
+                    row.append(label,result);output.append(row);
+                });
+                status.textContent=data.note||'Permission check completed.';
+            }catch(error){status.textContent=error.message||'Unable to test WHMCS API.';}
+            finally{checkButton.disabled=false;}
+        });
+    }
     document.getElementById('installer-form').addEventListener('submit',event=>{
         const fields=[...document.querySelectorAll('#installer-form input[required]')];
         const invalid=fields.find(field=>!field.checkValidity());
