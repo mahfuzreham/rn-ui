@@ -31,6 +31,26 @@ final class ServiceController
 
 
 
+
+    public function activateManual(Request $request, int $service): RedirectResponse
+    {
+        $data = $request->validate([
+            'remote_id' => ['required', 'string', 'max:190'],
+            'provider_reference' => ['nullable', 'string', 'max:190'],
+        ]);
+        $record = DB::table('billing_services')->where('id', $service)->first();
+        abort_unless($record && $record->status === 'pending', 404);
+        abort_if(in_array($record->service_type, ['hosting', 'domain'], true), 422, 'Use the provider provisioning action for hosting and domains.');
+        $meta = json_decode($record->service_metadata ?? '{}', true) ?: [];
+        $meta['provisioning_status'] = 'manually_provisioned';
+        $meta['provider_reference'] = $data['provider_reference'] ?? null;
+        DB::table('billing_services')->where('id', $service)->update([
+            'status' => 'active', 'remote_id' => $data['remote_id'],
+            'service_metadata' => json_encode($meta), 'updated_at' => now(),
+        ]);
+        return back()->with('status', 'Service marked active with the provider reference saved.');
+    }
+
     public function provisionSpaceshipDomain(Request $request, int $service): RedirectResponse
     {
         $data = $request->validate(['registrar_key' => ['required', 'string', 'max:100']]);
