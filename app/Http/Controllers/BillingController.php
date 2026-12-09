@@ -25,10 +25,10 @@ final class BillingController
         if (!filter_var($data['domain'], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
             return back()->withErrors(['domain' => 'Enter a valid domain name.'])->withInput();
         }
-        $registrar = DB::table('platform_domain_registrars')->where('enabled', true)->where('driver', \App\\Modules\\Domains\\SpaceshipRegistrarDriver::class)->orderBy('id')->first();
+        $registrar = DB::table('platform_domain_registrars')->where('enabled', true)->where('driver', \App\Modules\Domains\SpaceshipRegistrarDriver::class)->orderBy('id')->first();
         abort_unless($registrar, 503, 'No enabled domain registrar is available.');
         $credentials = json_decode(Crypt::decryptString($registrar->credentials_encrypted), true, 512, JSON_THROW_ON_ERROR);
-        $driver = new \App\\Modules\\Domains\\SpaceshipRegistrarDriver((string) ($credentials['api_key'] ?? ''), (string) ($credentials['api_secret'] ?? ''));
+        $driver = new \App\Modules\Domains\SpaceshipRegistrarDriver((string) ($credentials['api_key'] ?? ''), (string) ($credentials['api_secret'] ?? ''));
         $result = $driver->checkAvailability(strtolower($data['domain']));
         return back()->with('domain_check_result', $result['data'] ?? $result)->withInput();
     }
