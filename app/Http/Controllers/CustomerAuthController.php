@@ -83,6 +83,65 @@ final class CustomerAuthController
         ]);
     }
 
+
+    public function forgotPassword(): View
+    {
+        return view('customer.forgot-password');
+    }
+
+    public function sendResetLink(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['email' => ['required', 'email', 'max:255']]);
+        $customer = DB::table('billing_customers')->where('email', strtolower($data['email']))->first();
+        if ($customer && $customer->password) {
+            $token = Str::random(64);
+            DB::table('billing_password_reset_tokens')->updateOrInsert(
+                ['email' => strtolower($data['email'])],
+                ['token' => Hash::make($token), 'created_at' => now()]
+            );
+            try {
+                $mail = DB::table('platform_mail_settings')->first();
+                if (!$mail || !$mail->host || !$mail->from_address) throw new \RuntimeException('SMTP is not configured.');
+                config([
+                    'mail.default' => 'smtp', 'mail.mailers.smtp.transport' => 'smtp',
+                    'mail.mailers.smtp.host' => $mail->host, 'mail.mailers.smtp.port' => $mail->port,
+                    'mail.mailers.smtp.scheme' => $mail->encryption === 'ssl' ? 'smtps' : 'smtp',
+                    'mail.mailers.smtp.username' => $mail->username,
+                    'mail.mailers.smtp.password' => $mail->password_encrypted ? Crypt::decryptString($mail->password_encrypted) : null,
+                    'mail.from.address' => $mail->from_address, 'mail.from.name' => $mail->from_name,
+                ]);
+                $url = route('customer.password.reset', ['token' => $token, 'email' => $customer->email]);
+                Mail::raw("Use this secure link to reset your ResellNom password (valid for 60 minutes):\n{$url}\nIf you did not request this, ignore this email.", function ($message) use ($customer): void {
+                    $message->to($customer->email)->subject('Reset your ResellNom password');
+                });
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
+        return back()->with('status', 'If the account exists, a password reset email will be sent.');
+    }
+
+    public function resetPassword(Request $request): View
+    {
+        return view('customer.reset-password', ['email' => $request->query('email'), 'token' => $request->query('token')]);
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+            'token' => ['required', 'string', 'size:64'],
+            'password' => ['required', 'string', 'min:12', 'confirmed'],
+        ]);
+        $record = DB::table('billing_password_reset_tokens')->where('email', strtolower($data['email']))->first();
+        if (!$record || !$record->created_at || now()->diffInMinutes($record->created_at) > 60 || !Hash::check($data['token'], $record->token)) {
+            return back()->withErrors(['token' => 'This password reset link is invalid or expired.']);
+        }
+        DB::table('billing_customers')->where('email', strtolower($data['email']))->update(['password' => Hash::make($data['password']), 'updated_at' => now()]);
+        DB::table('billing_password_reset_tokens')->where('email', strtolower($data['email']))->delete();
+        return redirect()->route('customer.login')->with('status', 'Password updated. You can now sign in.');
+    }
+
     public function logout(Request $request): RedirectResponse
     {
         $request->session()->forget('billing_customer_id');
