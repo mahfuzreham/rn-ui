@@ -38,6 +38,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('/products', [BillingController::class, 'storeProduct'])->middleware('throttle:10,1')->name('products.store');
         Route::get('/orders', [BillingController::class, 'orders'])->name('orders');
         Route::get('/services', [ServiceController::class, 'index'])->name('services');
+        Route::post('/services/{service}/activate-manual', [ServiceController::class, 'activateManual'])->middleware('throttle:10,1')->name('services.activate-manual');
         Route::post('/services/{service}/provision-spaceship', [ServiceController::class, 'provisionSpaceshipDomain'])->middleware('throttle:5,1')->name('services.provision-spaceship');
         Route::post('/services/{service}/refresh-spaceship', [ServiceController::class, 'refreshSpaceshipDomain'])->middleware('throttle:10,1')->name('services.refresh-spaceship');
         Route::post('/services/{service}/provision-cpanel', [ServiceController::class, 'provisionCpanel'])->middleware('throttle:5,1')->name('services.provision-cpanel');
