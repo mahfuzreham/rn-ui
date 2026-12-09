@@ -34,6 +34,11 @@ final class PortalActionController
         $clientId = (int) $request->session()->get('whmcs_client_id');
         $payload = ['clientid'=>$clientId,'pid'=>(int)$validated['pid'],'billingcycle'=>$validated['billingcycle'],'paymentmethod'=>$validated['paymentmethod']];
         if (!empty($validated['domain'])) $payload['domain'] = $validated['domain'];
+        $gateways = $this->whmcs->call('GetPaymentMethods');
+        $available = $gateways['paymentmethods']['paymentmethod'] ?? [];
+        if (isset($available['module'])) $available = [$available];
+        $modules = array_map(static fn ($gateway) => (string)($gateway['module'] ?? ''), is_array($available) ? $available : []);
+        abort_unless(in_array($validated['paymentmethod'], $modules, true), 422, 'Selected payment method is not available.');
         $result = $this->whmcs->call('AddOrder', $payload);
         $invoiceId = (int) ($result['invoiceid'] ?? 0);
         if ($invoiceId < 1) return back()->with('status', 'Order submitted. Check your WHMCS account for the generated invoice.');
@@ -83,6 +88,7 @@ final class PortalActionController
 
     public function studentDiscount(): View
     {
-        return view('portal.student-discount', ['addonUrl'=>config('whmcs.student_discount_url')]);
+        $settings = $this->storedSettings();
+        return view('portal.student-discount', ['addonUrl'=>$settings['student_discount_url'] ?? config('whmcs.student_discount_url')]);
     }
 }
