@@ -34,7 +34,7 @@ final class PortalAuthController
 
         try {
             $response = $this->authRequest('POST', '/user/session', $credentials);
-        } catch (ConnectionException|Throwable $exception) {
+        } catch (Throwable $exception) {
             report($exception);
             return back()->withErrors(['email' => 'Unable to connect to the account service. Please try again.'])->onlyInput('email');
         }
