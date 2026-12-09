@@ -324,3 +324,11 @@ html,body,.sidebar,.main-content,.topbar,.page-content,.portal-footer,.detail-ca
 .order-category-heading h2{margin:3px 0 0;font:700 16px 'Manrope',sans-serif;color:var(--text)}
 .order-category-count{display:inline-flex;align-items:center;justify-content:center;min-width:auto;padding:4px 9px}
 :root[data-theme="dark"] .order-category-nav a span,:root[data-theme="dark"] .order-category-count{background:#203a62;color:#9bc6ff}
+
+
+/* Fix compact theme control and Blade breadcrumb visual leakage */
+.topbar .theme-icon-button{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 38px;width:38px;min-width:38px;height:38px;padding:0;white-space:nowrap;overflow:hidden;font-size:0;line-height:1}
+.topbar .theme-icon-button .theme-toggle-icon{display:block;font-size:19px;line-height:1}
+.topbar .top-actions{display:flex;align-items:center;flex-wrap:nowrap;min-width:max-content}
+.topbar .account-menu{white-space:nowrap;flex-shrink:0}
+.page-content{min-width:0;overflow-wrap:anywhere}
