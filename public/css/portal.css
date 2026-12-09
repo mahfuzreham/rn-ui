@@ -311,3 +311,16 @@ html,body,.sidebar,.main-content,.topbar,.page-content,.portal-footer,.detail-ca
 @media(max-width:1050px){.order-products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.student-graphic{width:135px;height:140px}.student-orbit{width:105px;height:105px;font-size:26px}.student-cap{width:44px;height:44px;right:0}.student-benefits{grid-template-columns:1fr}.order-products-grid{grid-template-columns:1fr}.student-hero-card{padding:20px}.support-list-card .responsive-table-wrap{overflow-x:auto}}
 @media(max-width:480px){.student-graphic{display:none}.student-hero-copy h2{font-size:23px}.auth-card{padding:23px}}
+
+
+/* WHMCS product category navigation and grouped order catalogue */
+.order-category-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.order-category-nav a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:11px;font-weight:700;text-decoration:none}
+.order-category-nav a:hover{border-color:var(--rn-blue);color:var(--rn-blue)}
+.order-category-nav a span,.order-category-count{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:var(--rn-pale);color:var(--rn-blue);font-size:10px;font-weight:800}
+.order-category-section{scroll-margin-top:76px;margin:0 0 26px}
+.order-category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:0 0 9px;border-bottom:1px solid var(--border)}
+.order-category-heading .eyebrow{font-size:9px;letter-spacing:.8px}
+.order-category-heading h2{margin:3px 0 0;font:700 16px 'Manrope',sans-serif;color:var(--text)}
+.order-category-count{display:inline-flex;align-items:center;justify-content:center;min-width:auto;padding:4px 9px}
+:root[data-theme="dark"] .order-category-nav a span,:root[data-theme="dark"] .order-category-count{background:#203a62;color:#9bc6ff}
