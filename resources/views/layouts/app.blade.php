@@ -47,7 +47,7 @@
             <div class="breadcrumb"><span class="breadcrumb-root">Customer portal</span><span class="breadcrumb-divider">/</span>@yield('breadcrumb', 'Overview')</div>
             <div class="top-actions">
                 <span class="secure-label"><i></i> Secure account</span>
-                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">◐ <span>Appearance</span></button>
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span>Dark mode</span></button>
             </div>
         </header>
         <section class="page-content">
