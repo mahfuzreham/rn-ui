@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#ffffff">
     <title>@yield('title', 'Dashboard') · ResellNom</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/resellnom-mark.svg') }}">
-    <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
-    <script defer src="{{ asset('js/theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('css/portal.css') . '?v=20261209' }}">
+    <script defer src="{{ asset('js/theme.js') . '?v=20261209' }}"></script>
 </head>
 <body>
 <div class="app-shell">
