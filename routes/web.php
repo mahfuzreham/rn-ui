@@ -18,8 +18,9 @@ Route::get('/sso/consume', [SSOController::class, 'consume'])->middleware('throt
 
 Route::get('/', function () {
     if (!is_file(storage_path('app/installed.lock'))) return redirect()->route('installer.show');
-    return redirect()->route('installer.complete');
-});
+
+    return view('home');
+})->name('home');
 
 Route::middleware('whmcs.client')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->middleware('portal.feature:dashboard')->name('dashboard');
