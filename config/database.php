@@ -41,7 +41,7 @@ return [
             'driver' => 'mysql',
             'host' => env('DB_MIGRATION_SOURCE_HOST', '127.0.0.1'),
             'port' => env('DB_MIGRATION_SOURCE_PORT', '3306'),
-            'database' => env('DB_MIGRATION_SOURCE_DATABASE'),
+            'database' => env('DB_MIGRATION_SOURCE_DATABASE', env('MIGRATION_SOURCE_DATABASE')),
             'username' => env('DB_MIGRATION_SOURCE_USERNAME'),
             'password' => env('DB_MIGRATION_SOURCE_PASSWORD'),
             'unix_socket' => env('DB_MIGRATION_SOURCE_SOCKET', ''),
