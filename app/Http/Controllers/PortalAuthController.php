@@ -89,8 +89,9 @@ final class PortalAuthController
             return back()->withErrors(['key' => 'The verification code is invalid or expired.']);
         }
 
+        $knownClientId = (int) $request->session()->get('whmcs_pending_client_id', 0);
         $this->clearChallenge($request);
-        return $this->completeLogin($request, $response->json('data', []), (string) $response->header('X-Api-State', $state));
+        return $this->completeLogin($request, $response->json('data', []), (string) $response->header('X-Api-State', $state), $knownClientId);
     }
 
     public function showRegister(): View|RedirectResponse
