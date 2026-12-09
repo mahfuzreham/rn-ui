@@ -13,6 +13,8 @@ Route::prefix('client')->name('customer.')->group(function (): void {
     Route::get('/register', [CustomerAuthController::class, 'register'])->name('register');
     Route::post('/register', [CustomerAuthController::class, 'store'])->middleware('throttle:3,1')->name('store');
     Route::get('/', [CustomerAuthController::class, 'dashboard'])->name('dashboard');
+    Route::get('/catalog', [BillingController::class, 'catalog'])->name('catalog');
+    Route::post('/order/{product}', [BillingController::class, 'order'])->middleware('throttle:10,1')->name('order');
     Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
 });
 
@@ -24,6 +26,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware(EnsurePlatformAdmin::class)->group(function (): void {
         Route::get('/', [PlatformAdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/modules', [PlatformAdminController::class, 'modules'])->name('modules');
+        Route::get('/products', [BillingController::class, 'products'])->name('products');
+        Route::post('/products', [BillingController::class, 'storeProduct'])->middleware('throttle:10,1')->name('products.store');
+        Route::get('/orders', [BillingController::class, 'orders'])->name('orders');
+        Route::post('/orders/{order}/manual-payment', [BillingController::class, 'recordManualPayment'])->middleware('throttle:5,1')->name('orders.manual-payment');
         Route::post('/modules', [PlatformAdminController::class, 'storeModule'])->middleware('throttle:10,1')->name('modules.store');
         Route::post('/modules/{module}/toggle', [PlatformAdminController::class, 'toggleModule'])->middleware('throttle:10,1')->name('modules.toggle');
         Route::get('/settings', [PlatformAdminController::class, 'settings'])->name('settings');
