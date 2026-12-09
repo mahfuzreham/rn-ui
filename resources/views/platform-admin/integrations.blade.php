@@ -10,7 +10,7 @@
 @foreach($gateways as $item)<p>{{ $item->display_name }} · {{ $item->gateway_key }} · {{ $item->enabled ? 'Enabled' : 'Disabled' }}</p>@endforeach</section>
 <section style="padding:18px;border:1px solid #ddd;border-radius:12px;margin:16px 0"><h2>Hosting Panel</h2>
 <form method="POST" action="{{ route('admin.integrations.save',['type'=>'panel']) }}">@csrf
-<label>Panel key<input name="key" required placeholder="cpanel-primary"></label><label>Display name<input name="display_name" required></label><label>Driver class<input name="driver" required></label><label>Panel API URL<input type="url" name="base_url"></label><label>API token<input type="password" name="credentials[token]"></label><button>Save panel</button></form>
+<label>Panel key<input name="key" required placeholder="cpanel-primary"></label><label>Display name<input name="display_name" required></label><label>Driver class<input name="driver" required></label><label>Panel API URL<input type="url" name="base_url"></label><label>WHM username<input name="credentials[username]" required placeholder="root or reseller"></label><label>WHM API token<input type="password" name="credentials[token]" required></label><button>Save panel</button></form>
 @foreach($panels as $item)<p>{{ $item->display_name }} · {{ $item->panel_key }} · {{ $item->enabled ? 'Enabled' : 'Disabled' }}</p>@endforeach</section>
 <section style="padding:18px;border:1px solid #ddd;border-radius:12px;margin:16px 0"><h2>Domain Registrar</h2>
 <form method="POST" action="{{ route('admin.integrations.save',['type'=>'registrar']) }}">@csrf
