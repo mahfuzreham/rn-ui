@@ -21,6 +21,22 @@ final class PortalPageController
         return view('portal.services', $this->accountData($request, $dashboard));
     }
 
+    public function serviceDetails(Request $request, ClientDashboardService $dashboard, int $service): View
+    {
+        abort_unless($service > 0, 404);
+        $data = $this->accountData($request, $dashboard);
+        $record = collect($data['services'])->first(
+            static fn (array $item): bool => (int) ($item['id'] ?? $item['serviceid'] ?? 0) === $service
+        );
+        abort_unless(is_array($record), 404);
+
+        return view('portal/service-details', [
+            'service' => $record,
+            'serviceId' => $service,
+            'clientId' => $data['clientId'],
+        ]);
+    }
+
     public function domains(Request $request, ClientDashboardService $dashboard): View
     {
         return view('portal.domains', $this->accountData($request, $dashboard));
