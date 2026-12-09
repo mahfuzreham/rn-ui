@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#20285f">
+    <meta name="theme-color" content="#ffffff">
     <title>@yield('title', 'Dashboard') · ResellNom</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/resellnom-mark.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
@@ -16,37 +16,36 @@
         <a class="brand" href="{{ route('dashboard') }}" aria-label="ResellNom home">
             <img src="{{ asset('images/resellnom-logo.svg') }}" alt="ResellNom" class="brand-logo">
         </a>
-        <div class="nav-label">MENU</div>
+        <div class="nav-label">WORKSPACE</div>
         <nav class="nav-menu" aria-label="Main navigation">
-            <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="nav-icon">⌂</span><span>Overview</span></a>
-            <a class="nav-link {{ request()->routeIs('services') ? 'active' : '' }}" href="{{ route('services') }}"><span class="nav-icon">▤</span><span>Services</span></a>
-            <a class="nav-link {{ request()->routeIs('domains') ? 'active' : '' }}" href="{{ route('domains') }}"><span class="nav-icon">◎</span><span>Domains</span></a>
-            <div class="nav-label nav-section-label">BILLING</div>
-            <a class="nav-link {{ request()->routeIs('invoices') ? 'active' : '' }}" href="{{ route('invoices') }}"><span class="nav-icon">▧</span><span>My invoices</span></a>
-            <div class="nav-label nav-section-label">SUPPORT</div>
-            <a class="nav-link {{ request()->routeIs('support.*') || request()->routeIs('tickets.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><span class="nav-icon">◌</span><span>Support</span></a>
-            <a class="nav-link {{ request()->routeIs('orders') ? 'active' : '' }}" href="{{ route('orders') }}"><span class="nav-icon">＋</span><span>Order services</span></a>
-            <a class="nav-link {{ request()->routeIs('student-discount') ? 'active' : '' }}" href="{{ route('student-discount') }}"><span class="nav-icon">◇</span><span>Student discount</span></a>
+            <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="nav-icon">⌂</span><span>Dashboard</span></a>
+            <a class="nav-link {{ request()->routeIs('services*') ? 'active' : '' }}" href="{{ route('services') }}"><span class="nav-icon">▤</span><span>My Services</span></a>
+            <a class="nav-link {{ request()->routeIs('domains*') ? 'active' : '' }}" href="{{ route('domains') }}"><span class="nav-icon">◎</span><span>Domains</span></a>
+            <a class="nav-link {{ request()->routeIs('invoices*') ? 'active' : '' }}" href="{{ route('invoices') }}"><span class="nav-icon">▧</span><span>Invoices</span></a>
+            <a class="nav-link {{ request()->routeIs('support.*','tickets.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><span class="nav-icon">▱</span><span>Support Tickets</span></a>
+            <a class="nav-link {{ request()->routeIs('orders') ? 'active' : '' }}" href="{{ route('orders') }}"><span class="nav-icon">▣</span><span>Order Hosting</span></a>
+            <a class="nav-link {{ request()->routeIs('student-discount') ? 'active' : '' }}" href="{{ route('student-discount') }}"><span class="nav-icon">◇</span><span>Student Discount</span></a>
         </nav>
         <div class="sidebar-help">
-            <div class="help-icon">?</div>
-            <strong>Need a hand?</strong>
-            <p>Our team is ready to help with your services.</p>
-            <a href="{{ route('tickets.create') }}">Contact support <span>→</span></a>
+            <div class="help-icon">♧</div>
+            <strong>Help Center</strong>
+            <p>Get support, guides and answers.</p>
+            <a href="{{ route('tickets.create') }}">Contact Support</a>
         </div>
         <div class="sidebar-footer">
             <div class="account-avatar">{{ strtoupper(substr((string) session('whmcs_client_id', 'RN'), 0, 2)) }}</div>
-            <div class="account-meta"><strong>My account</strong><small>Customer account</small></div>
+            <div class="account-meta"><strong>My Account</strong><small>Customer portal</small></div>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="signout-button" type="submit" aria-label="Sign out">↗</button></form>
         </div>
     </aside>
     <main class="main-content">
         <header class="topbar">
             <button class="icon-button mobile-menu" type="button" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-            <div class="breadcrumb"><span class="breadcrumb-root">Workspace</span><span class="breadcrumb-divider">/</span>@yield('breadcrumb', 'Overview')</div>
+            <label class="global-search"><span>⌕</span><input type="search" placeholder="Search services, domains, invoices..." aria-label="Search portal"></label>
             <div class="top-actions">
-                <span class="secure-label"><i></i> Client portal</span>
-                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span>Dark mode</span></button>
+                <button class="icon-button notification-button" type="button" aria-label="Notifications">♧<i></i></button>
+                <button class="icon-button theme-icon-button" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">☼</button>
+                <div class="account-menu"><span class="top-avatar">{{ strtoupper(substr((string) session('whmcs_client_id', 'RN'), 0, 2)) }}</span><strong>My Account</strong><span>⌄</span></div>
             </div>
         </header>
         <section class="page-content">
