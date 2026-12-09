@@ -12,7 +12,7 @@ final class EnsurePortalAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->session()->boolean('portal_admin')) {
+        if (!$request->session()->get('portal_admin') !== true) {
             return redirect()->route('admin.login');
         }
 
