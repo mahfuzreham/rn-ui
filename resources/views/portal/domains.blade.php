@@ -6,10 +6,10 @@
     $today = now();
 @endphp
 <div class="portal-page-heading">
-    <div><div class="eyebrow">YOUR ONLINE IDENTITY</div><h1 class="page-title">My domains</h1><p class="page-intro">Manage registrations, check renewal dates and keep your domains up to date.</p></div>
-    <a class="green-button" href="{{ route('orders') }}">＋ Order New Domain</a>
+    <div><div class="eyebrow">ACCOUNT</div><h1 class="page-title">My Domains</h1></div>
 </div>
 <section class="detail-card domain-list-card">
+    <div class="domain-order-row"><a class="green-button" href="{{ route('orders') }}">＋ Order New Domain</a></div>
     <div class="domain-toolbar"><div><h2>My Domains</h2><p class="muted">{{ count($domains) }} domain{{ count($domains) === 1 ? '' : 's' }} in your account</p></div><label class="table-search"><span>⌕</span><input id="domainSearch" type="search" placeholder="Type a keyword…" aria-label="Search domains"></label></div>
     @if(($api_errors['domains'] ?? false))
         <div class="empty-state">Domain information is temporarily unavailable. Please refresh the page in a moment.</div>
