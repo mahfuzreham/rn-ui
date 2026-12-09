@@ -152,8 +152,16 @@ final class PortalAdminController
 
     private function writeSettings(array $settings): void
     {
-        $path=storage_path('app/portal-settings.enc');File::ensureDirectoryExists(dirname($path));
-        File::put($path,Crypt::encryptString(json_encode($settings,JSON_THROW_ON_ERROR)),true);
-        @chmod($path,0600);
+        $path = storage_path('app/portal-settings.enc');
+        $directory = dirname($path);
+        File::ensureDirectoryExists($directory, 0700, true);
+        @chmod($directory, 0700);
+        $temporary = $path.'.tmp';
+        $encrypted = Crypt::encryptString(json_encode($settings, JSON_THROW_ON_ERROR));
+        if (File::put($temporary, $encrypted, true) === false || !@chmod($temporary, 0600) || !@rename($temporary, $path)) {
+            @unlink($temporary);
+            throw new \\RuntimeException('Unable to safely persist encrypted portal settings.');
+        }
+        @chmod($path, 0600);
     }
 }
