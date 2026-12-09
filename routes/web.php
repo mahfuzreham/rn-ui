@@ -36,6 +36,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/settings', [PlatformAdminController::class, 'settings'])->name('settings');
         Route::get('/integrations', [PlatformAdminController::class, 'integrations'])->name('integrations');
         Route::post('/integrations/{type}', [PlatformAdminController::class, 'saveIntegration'])->middleware('throttle:10,1')->name('integrations.save');
+        Route::post('/integrations/{type}/{key}/test', [PlatformAdminController::class, 'testIntegration'])->middleware('throttle:3,1')->name('integrations.test');
         Route::post('/settings/smtp', [PlatformAdminController::class, 'saveMail'])->middleware('throttle:5,1')->name('settings.smtp');
         Route::post('/settings/smtp-test', [PlatformAdminController::class, 'sendMailTest'])->middleware('throttle:3,1')->name('settings.smtp-test');
         Route::post('/logout', [PlatformAdminController::class, 'logout'])->name('logout');
