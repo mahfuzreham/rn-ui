@@ -38,6 +38,12 @@ final class SpaceshipRegistrarDriver implements DomainRegistrarDriver
         return $this->request('GET', '/api/v1/domains', ['take' => 1, 'skip' => 0]);
     }
 
+    public function checkOperation(string $operationId): array
+    {
+        if (!preg_match('/^[A-Za-z0-9_-]{6,190}$/', $operationId)) throw new RuntimeException('Invalid Spaceship async operation ID.');
+        return $this->request('GET', '/api/v1/async-operations/' . rawurlencode($operationId));
+    }
+
     public function checkAvailability(string $domain, array $options = []): array
     {
         $this->validateDomain($domain);
