@@ -36,7 +36,7 @@ final class PortalActionController
                 }
                 $paymentMethods[$module] = trim((string) ($method['displayname'] ?? $method['name'] ?? $module)) ?: $module;
             }
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
         }
 
