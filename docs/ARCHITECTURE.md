@@ -1,35 +1,41 @@
-# Architecture
+# ResellNom Standalone Platform Architecture
 
-## Confirmed domains
+## Product direction
 
-- Laravel custom client portal: `billing.resellnom.com` (separate Server B)
-- WHMCS backend/customer database: `my.resellnom.com` (Server A)
-- WHMCS API: `https://my.resellnom.com/includes/api.php`
+This repository is the first-party ResellNom Hosting & Billing Automation Platform. It is independent of WHMCS. Its own MySQL database is authoritative for platform administrators, customers, products, services, domains, orders, invoices, payments, credit ledger, support and integration configuration.
 
-## Source of truth
+## Runtime boundaries
 
-WHMCS owns customer identity, passwords, clients, hosting services, domains, orders, invoices, transactions, support tickets, Student Discount applications, verification decisions, and billing calculations.
+- No WHMCS API client, SSO bridge, WHMCS authentication middleware, or WHMCS runtime configuration is part of the application.
+- WHMCS exists only as an optional historical data source for one-time migration from an isolated SQL dump.
+- The migration source must be a separate MySQL connection with SELECT-only privileges. Never connect the importer to the writable production WHMCS database.
+- The target application must continue to run if the WHMCS server is offline or decommissioned.
 
-Laravel is a presentation and integration layer. It must not create an independent customer/password database, modify WHMCS data directly in SQL, or calculate authoritative invoice totals.
+## Integration architecture
 
-## Authentication design
+All external integrations are first-party ResellNom modules with stable driver contracts and capability declarations.
 
-The production implementation must authenticate against WHMCS using a supported, tested flow and map the verified WHMCS client ID into the server-side session. Never accept a client ID as proof of identity. SSO links must be created server-side and restricted to the exact WHMCS host `my.resellnom.com`.
+- Payment gateway drivers: create checkout, verify callback/webhook, query transaction, refund.
+- Hosting panel drivers: create, suspend, unsuspend, terminate, package change, usage/status.
+- Domain registrar drivers: availability, register, transfer, renew, nameserver and contact changes.
+- Notification drivers: SMTP/email, SMS and other channels.
+- General addons: isolated business modules with explicit permissions and configuration.
 
-The initial repository deliberately does not pretend to provide authentication. Do not enable private customer pages until the WHMCS authentication and session lifecycle are implemented and tested.
+Initial targets include cPanel/WHM, Plesk, custom hosting panels, bKash, Nagad, ShurjoPay, Stripe and manual bank transfer. Registering a module is not the same as implementing its provider driver. Driver code must be reviewed, installed and tested before activation. The admin UI must never execute arbitrary uploaded PHP.
 
-## API design
+## Security
 
-All WHMCS API calls are server-to-server HTTPS POST requests. API credentials stay in the Laravel environment. Use a dedicated least-privilege WHMCS API role, source-IP restrictions, bounded timeouts, SSL verification, response validation, and redacted logs.
+- Store gateway, registrar, hosting-panel and SMTP secrets encrypted at rest.
+- Keep application encryption keys and DB credentials outside source control.
+- Verify gateway callbacks cryptographically and confirm transactions with the provider.
+- Never mark an invoice paid from a browser redirect.
+- Use least-privilege database accounts, rate limits, audit events and secure backups.
+- Do not store raw card data or CVV.
 
-## Data design
+## Migration model
 
-Optional Laravel storage is restricted to UI preferences, short-lived cache, and operational audit data. Customer, invoice, payment, service, and student-verification records remain authoritative in WHMCS.
+WHMCS SQL dump extraction is a separate, optional migration tool. It inventories schema, addon tables and files before data mapping. Import is chunked, idempotent and resumable. Original WHMCS IDs are retained in source maps. Historical invoices, payments and credits must be reconciled before cutover. The old WHMCS system is not queried by runtime customer or admin requests.
 
-## Billing and checkout
+## Current implementation status
 
-Orders, invoices, payment gateway flows, renewal calculations, and Student Discount application remain WHMCS-owned. Laravel may initiate supported WHMCS actions and render verified results, but must never declare a payment paid based on a browser redirect.
-
-## Theme
-
-The portal offers light and dark themes. Theme preference is currently stored locally in the browser; no customer profile database is required.
+The repository currently contains the standalone admin foundation, initial own-database schema, module registry, encrypted SMTP settings and WHMCS dump inventory foundation. Full customer authentication, billing workflows, provider drivers, module packaging/signature verification, granular role/permission UI, addon-specific migrations and production end-to-end tests remain to be completed.
