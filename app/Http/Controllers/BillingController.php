@@ -23,13 +23,15 @@ final class BillingController
         abort_unless($customerId > 0, 401);
         $item = DB::table('billing_products')->where('id', $product)->where('status', 'active')->where('is_public', true)->first();
         abort_unless($item, 404);
-        $orderId = DB::transaction(function () use ($customerId, $item): int {
+        $data = $request->validate(['domain' => [$item->product_type === 'domain' || in_array($item->product_type, ['hosting', 'vps', 'dedicated'], true) ? 'required' : 'nullable', 'string', 'max:253']]);
+        if (!empty($data['domain']) && !filter_var($data['domain'], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) return back()->withErrors(['domain' => 'Enter a valid domain name.']);
+        $orderId = DB::transaction(function () use ($customerId, $item, $data): int {
             $orderNumber = 'RN-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8));
             $total = (float) $item->price + (float) $item->setup_fee;
             $orderId = DB::table('billing_orders')->insertGetId([
                 'customer_id' => $customerId, 'order_number' => $orderNumber, 'status' => 'pending',
                 'total' => $total, 'currency_code' => $item->currency_code,
-                'order_data' => json_encode(['product_id' => $item->id, 'product_name' => $item->name, 'product_type' => $item->product_type, 'billing_cycle' => $item->billing_cycle]),
+                'order_data' => json_encode(['product_id' => $item->id, 'product_name' => $item->name, 'product_type' => $item->product_type, 'billing_cycle' => $item->billing_cycle, 'domain' => $data['domain'] ?? null, 'recurring_amount' => $item->price]),
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             $invoiceNumber = 'INV-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8));
@@ -43,7 +45,7 @@ final class BillingController
                 'invoice_id' => $invoiceId, 'description' => $item->name . ' (' . $item->billing_cycle . ')',
                 'amount' => $total, 'taxed_amount' => $total, 'created_at' => now(), 'updated_at' => now(),
             ]);
-            DB::table('billing_orders')->where('id', $orderId)->update(['order_data' => json_encode(['product_id' => $item->id, 'product_name' => $item->name, 'product_type' => $item->product_type, 'billing_cycle' => $item->billing_cycle, 'invoice_id' => $invoiceId])]);
+            DB::table('billing_orders')->where('id', $orderId)->update(['order_data' => json_encode(['product_id' => $item->id, 'product_name' => $item->name, 'product_type' => $item->product_type, 'billing_cycle' => $item->billing_cycle, 'domain' => $data['domain'] ?? null, 'recurring_amount' => $item->price, 'invoice_id' => $invoiceId])]);
             return $orderId;
         });
         return redirect()->route('customer.dashboard')->with('status', 'Order submitted. An invoice has been created; complete payment to continue.');
@@ -122,9 +124,10 @@ final class BillingController
             DB::table('billing_services')->insert([
                 'customer_id' => $record->customer_id, 'product_id' => $meta['product_id'] ?? null,
                 'service_type' => $meta['product_type'] ?? 'hosting', 'status' => 'pending',
-                'recurring_amount' => $record->total, 'currency_code' => $record->currency_code,
+                'domain' => $meta['domain'] ?? null,
+                'recurring_amount' => $meta['recurring_amount'] ?? $record->total, 'currency_code' => $record->currency_code,
                 'billing_cycle' => $meta['billing_cycle'] ?? null, 'registration_date' => now()->toDateString(),
-                'next_due_date' => now()->addMonth()->toDateString(), 'service_metadata' => json_encode(['order_id' => $record->id, 'provisioning_status' => 'awaiting_provider']),
+                'next_due_date' => match ($meta['billing_cycle'] ?? 'monthly') { 'one_time' => null, 'quarterly' => now()->addMonths(3)->toDateString(), 'semi_annually' => now()->addMonths(6)->toDateString(), 'annually' => now()->addYear()->toDateString(), 'biennially' => now()->addYears(2)->toDateString(), 'triennially' => now()->addYears(3)->toDateString(), default => now()->addMonth()->toDateString() }, 'service_metadata' => json_encode(['order_id' => $record->id, 'provisioning_status' => 'awaiting_provider']),
                 'created_at' => now(), 'updated_at' => now(),
             ]);
         });
