@@ -19,6 +19,27 @@ final class PortalActionController
     {
         $data = $this->whmcs->call('GetProducts');
 
+        $paymentMethods = [];
+        try {
+            $paymentData = $this->whmcs->call('GetPaymentMethods');
+            $availableMethods = $paymentData['paymentmethods']['paymentmethod'] ?? [];
+            if (isset($availableMethods['module'])) {
+                $availableMethods = [$availableMethods];
+            }
+            foreach (is_array($availableMethods) ? $availableMethods : [] as $method) {
+                if (!is_array($method)) {
+                    continue;
+                }
+                $module = trim((string) ($method['module'] ?? ''));
+                if ($module === '' || !preg_match('/^[a-zA-Z0-9_]+$/', $module)) {
+                    continue;
+                }
+                $paymentMethods[$module] = trim((string) ($method['displayname'] ?? $method['name'] ?? $module)) ?: $module;
+            }
+        } catch (\\Throwable $exception) {
+            report($exception);
+        }
+
         $products = $data['products']['product'] ?? [];
         if (isset($products['pid'])) {
             $products = [$products];
@@ -54,6 +75,7 @@ final class PortalActionController
         return view('portal.orders', [
             'products' => $products,
             'productCategories' => array_values($grouped),
+            'paymentMethods' => $paymentMethods,
         ]);
     }
 
