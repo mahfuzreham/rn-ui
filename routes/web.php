@@ -10,13 +10,14 @@ use App\Http\Middleware\EnsurePortalAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/install', [InstallerController::class, 'show'])->middleware('throttle:10,1')->name('installer.show');
+Route::get('/install/complete', [InstallerController::class, 'complete'])->middleware('throttle:10,1')->name('installer.complete');
 Route::post('/install/check-whmcs', [InstallerController::class, 'checkWhmcsPermissions'])->middleware('throttle:5,1')->name('installer.check-whmcs');
 Route::post('/install', [InstallerController::class, 'install'])->middleware('throttle:5,1')->name('installer.install');
 Route::get('/sso/consume', [SSOController::class, 'consume'])->middleware('throttle:10,1')->name('sso.consume');
 
 Route::get('/', function () {
     if (!is_file(storage_path('app/installed.lock'))) return redirect()->route('installer.show');
-    return redirect()->route('dashboard');
+    return redirect()->route('installer.complete');
 });
 
 Route::middleware('whmcs.client')->group(function (): void {

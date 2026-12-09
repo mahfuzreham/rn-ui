@@ -15,10 +15,19 @@ final class InstallerController
     public function show(): View|RedirectResponse
     {
         if (is_file(storage_path('app/installed.lock'))) {
-            return redirect()->route('dashboard');
+            return redirect()->route('installer.complete');
         }
 
         return view('installer.index', ['checks' => $this->requirements()]);
+    }
+
+    public function complete(): View|RedirectResponse
+    {
+        if (!is_file(storage_path('app/installed.lock'))) {
+            return redirect()->route('installer.show');
+        }
+
+        return view('installer.complete');
     }
 
     public function install(Request $request): RedirectResponse
@@ -121,7 +130,7 @@ final class InstallerController
         file_put_contents(storage_path('app/installed.lock'), now()->toIso8601String(), LOCK_EX);
         @chmod(storage_path('app/installed.lock'), 0600);
 
-        return redirect()->route('dashboard')->with('status', 'Portal configuration saved. Refresh Laravel configuration cache from Terminal.');
+        return redirect()->route('installer.complete');
     }
 
 
