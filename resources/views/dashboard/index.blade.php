@@ -73,7 +73,7 @@
         <div class="panel-heading"><div><h2>Recent Invoices</h2><p class="muted">Billing records from WHMCS</p></div></div>
         @forelse ($invoices as $invoice)
             <div class="data-row">
-                <div><strong>Invoice #{{ $invoice['id'] ?? '—' }}</strong><small>Due: {{ $invoice['duedate'] ?? '—' }} · {{ $invoice['total'] ?? '' }}</small><a class="row-action" href="{{ rtrim(config('whmcs.base_url'), '/') }}/viewinvoice.php?id={{ urlencode((string) ($invoice['id'] ?? '')) }}">View invoice ↗</a></div>
+                <div><strong>Invoice #{{ $invoice['id'] ?? '—' }}</strong><small>Due: {{ $invoice['duedate'] ?? '—' }} · {{ $invoice['total'] ?? '' }}</small><a class="row-action" href="{{ route('invoices.pay', ['invoice' => (int)($invoice['id'] ?? 0)]) }}">View invoice ↗</a></div>
                 <span class="status-tag">{{ $invoice['status'] ?? 'Unknown' }}</span>
             </div>
         @empty
@@ -85,7 +85,7 @@
         <div class="panel-heading"><div><h2>Support Tickets</h2><p class="muted">Your latest support requests</p></div></div>
         @forelse ($tickets as $ticket)
             <div class="data-row">
-                <div><strong>{{ $ticket['tid'] ?? $ticket['id'] ?? 'Ticket' }} · {{ $ticket['subject'] ?? 'Support request' }}</strong><small>{{ $ticket['lastreply'] ?? '' }}</small><a class="row-action" href="{{ rtrim(config('whmcs.base_url'), '/') }}/viewticket.php?tid={{ urlencode((string) ($ticket['tid'] ?? $ticket['id'] ?? '')) }}">Open ticket ↗</a></div>
+                <div><strong>{{ $ticket['tid'] ?? $ticket['id'] ?? 'Ticket' }} · {{ $ticket['subject'] ?? 'Support request' }}</strong><small>{{ $ticket['lastreply'] ?? '' }}</small><a class="row-action" href="{{ route('tickets.show', ['ticket' => (int)($ticket['tid'] ?? $ticket['id'] ?? 0)]) }}">Open ticket ↗</a></div>
                 <span class="status-tag">{{ $ticket['status'] ?? 'Unknown' }}</span>
             </div>
         @empty

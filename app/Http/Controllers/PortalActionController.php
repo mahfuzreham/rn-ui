@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Services\WHMCS\WHMCSClient;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\File;
+use Illuminate\View\View;
+
+final class PortalActionController
+{
+    public function __construct(private readonly WHMCSClient $whmcs) {}
+
+    public function orders(): View
+    {
+        $data = $this->whmcs->call('GetProducts');
+        $products = $data['products']['product'] ?? [];
+        if (isset($products['pid'])) $products = [$products];
+        return view('portal.orders', ['products'=>is_array($products) ? $products : []]);
+    }
+
+    public function placeOrder(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'pid'=>['required','integer','min:1'],
+            'billingcycle'=>['required','in:monthly,quarterly,semiannually,annually,biennially,triennially'],
+            'paymentmethod'=>['required','string','max:64','regex:/^[a-zA-Z0-9_]+$/'],
+            'domain'=>['nullable','string','max:253'],
+        ]);
+        $methods = $this->whmcs->call('GetPaymentMethods');
+        $available = $methods['paymentmethods']['paymentmethod'] ?? [];
+        if (isset($available['module'])) $available = [$available];
+        $modules = array_map(static fn(array $item): string => (string)($item['module'] ?? ''), is_array($available) ? array_filter($available, 'is_array') : []);
+        abort_unless(in_array($data['paymentmethod'], $modules, true), 422, 'Selected payment method is not available.');
+        $payload = ['clientid'=>(int)$request->session()->get('whmcs_client_id'),'pid'=>(int)$data['pid'],'billingcycle'=>$data['billingcycle'],'paymentmethod'=>$data['paymentmethod']];
+        if (!empty($data['domain'])) $payload['domain'] = $data['domain'];
+        $result = $this->whmcs->call('AddOrder', $payload);
+        $invoiceId = (int)($result['invoiceid'] ?? 0);
+        if ($invoiceId < 1) return redirect()->route('dashboard')->with('status','Order submitted. Check your WHMCS account for its invoice.');
+        return redirect()->route('invoices.pay', ['invoice'=>$invoiceId]);
+    }
+
+    public function payInvoice(Request $request, int $invoice): RedirectResponse
+    {
+        abort_unless($invoice > 0, 404);
+        $data = $this->whmcs->call('GetInvoice', ['invoiceid'=>$invoice]);
+        $record = $data['invoice'] ?? [];
+        abort_unless((int)($record['userid'] ?? 0) === (int)$request->session()->get('whmcs_client_id'), 404);
+        abort_unless(strtolower((string)($record['status'] ?? '')) !== 'paid', 409, 'Invoice is already paid.');
+        return redirect()->away(rtrim(config('whmcs.base_url'), '/').'/viewinvoice.php?id='.$invoice);
+    }
+
+    public function tickets(): View
+    {
+        $settings = $this->storedSettings();
+        return view('portal.tickets', ['departmentId'=>$settings['support_department_id'] ?? config('whmcs.support_department_id')]);
+    }
+
+    public function openTicket(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['deptid'=>['required','integer','min:1'],'subject'=>['required','string','max:200'],'message'=>['required','string','max:10000'],'priority'=>['required','in:Low,Medium,High']]);
+        $result = $this->whmcs->call('OpenTicket', ['clientid'=>(int)$request->session()->get('whmcs_client_id'),'deptid'=>$data['deptid'],'subject'=>$data['subject'],'message'=>$data['message'],'priority'=>$data['priority'],'markdown'=>false]);
+        return redirect()->route('dashboard')->with('status','Support ticket submitted. Ticket ID: '.($result['tid'] ?? $result['id'] ?? 'created'));
+    }
+
+    public function showTicket(Request $request, int $ticket): View
+    {
+        $data = $this->whmcs->call('GetTicket', ['ticketid'=>$ticket]);
+        $record = $data['ticket'] ?? [];
+        abort_unless((int)($record['userid'] ?? 0) === (int)$request->session()->get('whmcs_client_id'), 404);
+        return view('portal.ticket-detail', ['ticket'=>$record,'ticketId'=>$ticket]);
+    }
+
+    public function replyTicket(Request $request, int $ticket): RedirectResponse
+    {
+        $data = $request->validate(['message'=>['required','string','max:10000']]);
+        $record = $this->whmcs->call('GetTicket', ['ticketid'=>$ticket]);
+        abort_unless((int)($record['ticket']['userid'] ?? 0) === (int)$request->session()->get('whmcs_client_id'), 404);
+        $this->whmcs->call('AddTicketReply', ['ticketid'=>$ticket,'message'=>$data['message'],'markdown'=>false]);
+        return back()->with('status','Reply sent successfully.');
+    }
+
+    public function studentDiscount(): View
+    {
+        $settings = $this->storedSettings();
+        return view('portal.student-discount', ['addonUrl'=>$settings['student_discount_url'] ?? config('whmcs.student_discount_url')]);
+    }
+
+    private function storedSettings(): array
+    {
+        $path = storage_path('app/portal-settings.enc');
+        if (!File::exists($path)) return [];
+        try { return json_decode(Crypt::decryptString(File::get($path)), true, 512, JSON_THROW_ON_ERROR) ?: []; }
+        catch (\Throwable) { return []; }
+    }
+}

@@ -10,4 +10,7 @@ return [
     'sso_enabled' => (bool) env('WHMCS_SSO_ENABLED', true),
     'sso_secret' => env('WHMCS_SSO_SECRET'),
     'allowed_host' => env('WHMCS_ALLOWED_HOST', 'my.resellnom.com'),
+    'admin_password' => env('PORTAL_ADMIN_PASSWORD'),
+    'student_discount_url' => env('WHMCS_STUDENT_DISCOUNT_URL'),
+    'support_department_id' => env('WHMCS_SUPPORT_DEPARTMENT_ID'),
 ];
