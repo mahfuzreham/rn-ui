@@ -1,60 +1,54 @@
-# ResellNom WHMCS Client Portal SSO
-
-This integration adds a **ResellNom Client Portal** item to the WHMCS client-area navigation. An authenticated customer clicks it to open their matching Laravel portal account.
+# ResellNom Customer Login and WHMCS SSO
 
 ## Domains
 
-- WHMCS: `https://my.resellnom.com`
-- Portal: `https://billing.resellnom.com`
+- WHMCS source of truth: `https://my.resellnom.com`
+- Branded Laravel portal: `https://billing.resellnom.com`
 
-## 1. Install the hook
+## Customer login
 
-Use the repository file:
+The portal provides a ResellNom-branded login form at `/login`. Customer credentials are submitted server-to-server to the WHMCS 9.0+ REST API v2:
 
-`whmcs-integration/includes/hooks/resellnom-portal-sso.php`
+- `POST /api/v2/user/session`
+- `POST /api/v2/user/session/verify` when WHMCS returns HTTP 202 for a second factor.
 
-Upload it to the WHMCS installation at:
+The API's `X-Api-State` value is kept only in the short-lived Laravel session while a 2FA challenge is pending. The password is never stored in Laravel. After WHMCS returns an authenticated user, the portal resolves the numeric WHMCS client ID server-side using the configured legacy WHMCS API credentials, then creates the portal session. The temporary API session is deleted when an API state is available.
+
+The current customer login form supports the WHMCS 2FA field `key` (commonly a time-based one-time code). Test the actual 2FA module enabled on the WHMCS installation before production rollout. Do not assume Duo or other challenge types are supported by this form without a dedicated test.
+
+## 1. Install the WHMCS hook
+
+Install `whmcs-integration/includes/hooks/resellnom-portal-sso.php` on Server A at:
 
 `WHMCS_ROOT/includes/hooks/resellnom-portal-sso.php`
 
-This file belongs on the WHMCS server (Server A), not the Laravel portal server. WHMCS automatically loads PHP hook files in `includes/hooks/`.
+The hook adds a portal navigation link and redirects an authenticated customer from the WHMCS client-area landing page to the portal using a signed, one-time SSO URL. It does not redirect invoice, ticket, password-reset, or other action pages.
 
 ## 2. Configure the shared secret
 
-In the hook file, replace the placeholder:
+Replace the hook placeholder with the exact SSO secret saved in the portal's private `.env` as `WHMCS_SSO_SECRET`. Keep the real secret out of GitHub, screenshots, tickets, and chat.
 
-```php
-$sharedSecret = 'REPLACE_WITH_THE_EXACT_96_CHARACTER_SSO_SECRET_FROM_THE_PORTAL_INSTALLER';
-```
+## 3. Verify configuration and permissions
 
-with the exact same 96-character secret entered in the ResellNom Portal installer. The installer can generate a secure secret using **Generate secure secret**.
+- Keep WHMCS API v1 credentials configured in the portal's private `.env`; the portal uses them to resolve the WHMCS numeric client ID after successful API v2 authentication.
+- Allowlist Server B's outbound IP in WHMCS API security settings.
+- Keep TLS certificate verification enabled.
+- Confirm the API role permits `GetClientsDetails`.
+- Confirm `https://my.resellnom.com/api/v2/status` is reachable from Server B.
+- Test with a non-production customer first, with and without 2FA if possible.
 
-The values must match exactly:
-- WHMCS hook: `$sharedSecret`
-- Portal private `.env`: `WHMCS_SSO_SECRET`
+## 4. Test the flow
 
-Never commit or share the real secret. If you lose it, generate a new secret and update both sides together.
+1. Open `https://billing.resellnom.com/login` and sign in with a WHMCS test customer.
+2. Complete the WHMCS second factor if prompted.
+3. Confirm the customer reaches the portal dashboard.
+4. Open `https://my.resellnom.com/clientarea.php`, sign in, and confirm the WHMCS client-area landing page redirects to the portal.
+5. Confirm direct invoice, support, and password-reset pages on WHMCS remain accessible.
 
-## 3. Test SSO
+## Security notes
 
-1. Sign in to `https://my.resellnom.com/clientarea.php` as a test customer.
-2. Confirm **ResellNom Client Portal** appears in the client-area navigation.
-3. Click the link.
-4. The portal should validate the signed request and open `https://billing.resellnom.com/dashboard`.
-
-The hook creates a fresh 128-bit random nonce and signs `client_id|timestamp|nonce` using HMAC-SHA256. The portal verifies the signature, a 60-second timestamp window, and one-time nonce use before creating a client session.
-
-## Troubleshooting
-
-- **Link missing:** Check the file path, PHP syntax, and that the customer is logged in.
-- **Signature verification failed:** The hook secret and portal `WHMCS_SSO_SECRET` do not match.
-- **Invalid or expired request:** Check both server clocks and ensure the signed link is opened within 60 seconds.
-- **Link already used:** Expected replay protection. Click the navigation link again to generate a fresh URL.
-
-## Security
-
-- Keep the portal's `whmcs.client` middleware enabled; never expose the dashboard publicly.
-- Use HTTPS on both domains.
-- Do not put the real shared secret in GitHub, screenshots, tickets, or chat.
-- The hook does not collect customer passwords or copy billing records.
-- Test with a non-production customer account first.
+- Customer passwords are sent only to WHMCS over verified HTTPS and are not logged or persisted by the portal.
+- The portal never accepts a browser-supplied client ID as identity proof.
+- Signed SSO requests have a short timestamp window and one-time nonce protection.
+- The dashboard remains protected by the `whmcs.client` middleware.
+- WHMCS remains authoritative for users, clients, services, invoices, payments, and support data.

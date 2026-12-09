@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\InstallerController;
@@ -14,15 +15,18 @@ Route::get('/install/complete', [InstallerController::class, 'complete'])->middl
 Route::post('/install/check-whmcs', [InstallerController::class, 'checkWhmcsPermissions'])->middleware('throttle:5,1')->name('installer.check-whmcs');
 Route::post('/install', [InstallerController::class, 'install'])->middleware('throttle:5,1')->name('installer.install');
 Route::get('/sso/consume', [SSOController::class, 'consume'])->middleware('throttle:10,1')->name('sso.consume');
+Route::get('/login', [CustomerAuthController::class, 'show'])->name('login');
+Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.authenticate');
+Route::post('/login/verify', [CustomerAuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1')->name('login.verify');
 
 Route::get('/', function () {
     if (!is_file(storage_path('app/installed.lock'))) return redirect()->route('installer.show');
-    return redirect()->route('installer.complete');
+    return redirect()->route('login');
 });
 
 Route::middleware('whmcs.client')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::post('/logout', [SSOController::class, 'logout'])->name('logout');
+    Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
     Route::get('/orders', [PortalActionController::class, 'orders'])->name('orders');
     Route::post('/orders', [PortalActionController::class, 'placeOrder'])->middleware('throttle:5,1')->name('orders.submit');
     Route::get('/invoices/{invoice}/pay', [PortalActionController::class, 'payInvoice'])->whereNumber('invoice')->name('invoices.pay');

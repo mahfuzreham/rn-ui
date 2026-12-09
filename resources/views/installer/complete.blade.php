@@ -22,15 +22,15 @@
         <div class="success" aria-hidden="true">✓</div>
         <div class="eyebrow">Setup saved successfully</div>
         <h1>Your ResellNom Client Portal is installed.</h1>
-        <p>Your WHMCS API connection settings and SSO configuration have been saved. The installer is now locked. The customer dashboard will open after a customer signs in through WHMCS Single Sign-On (SSO).</p>
-        <div class="notice"><strong>One more step: configure the WHMCS SSO hook.</strong><p style="margin:6px 0 0">The portal does not automatically install files inside WHMCS. Add the ResellNom portal SSO hook to your WHMCS installation and set its <code>$sharedSecret</code> to the exact same value you entered in this installer. Do not share or publish that secret.</p></div>
+        <p>Your WHMCS API connection settings and SSO configuration have been saved. The installer is now locked. Customers can sign in through the ResellNom-branded Billing Portal login using their WHMCS credentials. WHMCS remains the source of truth for authentication and billing.</p>
+        <div class="notice"><strong>One more step: install the WHMCS portal redirect hook.</strong><p style="margin:6px 0 0">The portal does not automatically install files inside WHMCS. Add the ResellNom portal SSO hook to your WHMCS installation and set its <code>$sharedSecret</code> to the exact same value you entered in this installer. This enables automatic redirect after a successful WHMCS client-area login. Do not share or publish that secret.</p></div>
         <div class="steps">
             <div class="step"><span class="num">1</span><div><strong>Install the WHMCS hook</strong><p>Place the portal SSO hook file in <code>my.resellnom.com/includes/hooks/</code>. Use the repository file <code>whmcs-integration/includes/hooks/resellnom-portal-sso.php</code> and follow <code>docs/WHMCS-SSO.md</code>.</p></div></div>
             <div class="step"><span class="num">2</span><div><strong>Match the shared secret</strong><p>Set the hook's <code>$sharedSecret</code> to the same secret saved during installation. Keep it private on both servers.</p></div></div>
-            <div class="step"><span class="num">3</span><div><strong>Sign in through WHMCS</strong><p>Open your WHMCS client area, sign in as a test customer, and use the portal SSO link/button added by the hook. The portal dashboard requires this authenticated SSO session.</p></div></div>
+            <div class="step"><span class="num">3</span><div><strong>Test both login paths</strong><p>Use the branded login at <code>billing.resellnom.com/login</code>, then test a successful login at <code>my.resellnom.com/clientarea.php</code> to verify automatic redirect.</p></div></div>
         </div>
         <div class="actions">
-            <a class="btn primary" href="https://my.resellnom.com/clientarea.php">Open WHMCS Client Area</a>
+            <a class="btn primary" href="https://billing.resellnom.com/login">Open Custom Portal Login</a>
             <a class="btn secondary" href="https://billing.resellnom.com/">Open Client Portal</a>
         </div>
     </section>

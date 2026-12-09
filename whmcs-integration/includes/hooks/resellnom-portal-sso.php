@@ -61,3 +61,50 @@ add_hook('ClientAreaPrimaryNavbar', 1, function ($primaryNavbar) use ($portalBas
         logActivity('ResellNom Portal SSO: secure login link generation failed.');
     }
 });
+
+
+/**
+ * Send authenticated customers from the WHMCS client-area landing page to the
+ * branded portal. Other WHMCS pages (invoices, tickets, password reset, etc.)
+ * remain available directly.
+ */
+add_hook('ClientAreaPage', 1, function ($vars) use ($portalBaseUrl, $sharedSecret) {
+    $filename = (string) ($vars['filename'] ?? '');
+    $action = (string) ($_GET['action'] ?? '');
+
+    if ($filename !== 'clientarea' || $action !== '') {
+        return;
+    }
+
+    $client = Menu::context('client');
+    if (is_object($client)) {
+        $clientId = (int) ($client->id ?? 0);
+    } elseif (is_array($client)) {
+        $clientId = (int) ($client['id'] ?? 0);
+    } else {
+        $clientId = 0;
+    }
+
+    if ($clientId < 1 || strlen($sharedSecret) < 48 ||
+        strpos($sharedSecret, 'REPLACE_WITH_') === 0) {
+        return;
+    }
+
+    try {
+        $timestamp = time();
+        $nonce = bin2hex(random_bytes(16));
+        $payload = $clientId . '|' . $timestamp . '|' . $nonce;
+        $signature = hash_hmac('sha256', $payload, $sharedSecret);
+        $query = http_build_query(array(
+            'client_id' => $clientId,
+            'timestamp' => $timestamp,
+            'nonce' => $nonce,
+            'signature' => $signature,
+        ), '', '&', PHP_QUERY_RFC3986);
+
+        header('Location: ' . rtrim($portalBaseUrl, '/') . '/sso/consume?' . $query, true, 302);
+        exit;
+    } catch (Throwable $exception) {
+        logActivity('ResellNom Portal SSO: automatic redirect link generation failed.');
+    }
+});
