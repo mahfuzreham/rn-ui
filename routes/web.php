@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\PortalActionController;
+use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PortalAdminController;
 use App\Http\Controllers\PortalPageController;
 use App\Http\Controllers\SSOController;
