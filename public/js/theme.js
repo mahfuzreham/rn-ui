@@ -1,6 +1,6 @@
 (() => {
     const root = document.documentElement;
-    const storageKey = 'resellnom-theme';
+    const storageKey = 'resellnom-theme-v2';
     const media = window.matchMedia('(prefers-color-scheme: dark)');
 
     const readPreference = () => {
