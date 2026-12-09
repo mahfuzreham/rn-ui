@@ -16,7 +16,7 @@ final class PortalAdminController
 {
     public function login(Request $request): View|RedirectResponse
     {
-        if ($request->session()->boolean('portal_admin')) return redirect()->route('admin.settings');
+        if ($request->session()->get('portal_admin') === true) return redirect()->route('admin.settings');
         return view('admin.login');
     }
 
