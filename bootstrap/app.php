@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'whmcs.client' => EnsureWHMCSClient::class,
+            'whmcs.client' => EnsureWHMCSClient::class,\n            'portal.feature' => EnsurePortalFeature::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
