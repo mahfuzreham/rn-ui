@@ -29,7 +29,7 @@
 <div class="dashboard-columns">
     <article class="panel data-panel">
         <div class="panel-heading"><h2>▤ &nbsp;Your Active Services</h2><a class="row-action" href="{{ route('services') }}">View All →</a></div>
-        @forelse($services->take(4) as $service)
+        @forelse(collect($services)->take(4) as $service)
             <div class="data-row dashboard-service-row">
                 <span class="service-mini-icon">▤</span>
                 <div><strong>{{ $service['name'] ?? $service['product'] ?? 'Hosting service' }}</strong><small>{{ $service['domain'] ?? 'Service #'.($service['id'] ?? '—') }}</small></div>
