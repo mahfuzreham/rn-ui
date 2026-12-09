@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Http;
-use Illuminate\\View\\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\View\View;
 use Throwable;
 
 final class CustomerAuthController
@@ -51,7 +51,7 @@ final class CustomerAuthController
                 return back()->withErrors(['login' => 'Login failed. Check your email and password, then try again.']);
             }
 
-            return $this->completeLogin($request, $response->json());
+            return $this->completeLogin($request, $response->json(), (string) $response->header('X-Api-State', ''));
         } catch (Throwable $exception) {
             report($exception);
             return back()->withErrors(['login' => 'Unable to connect securely to the WHMCS authentication service. Please try again.']);
@@ -77,7 +77,7 @@ final class CustomerAuthController
                 return back()->withErrors(['key' => 'The verification code was not accepted. Please try again.']);
             }
 
-            return $this->completeLogin($request, $response->json());
+            return $this->completeLogin($request, $response->json(), (string) $response->header('X-Api-State', $state));
         } catch (Throwable $exception) {
             report($exception);
             return back()->withErrors(['key' => 'Unable to verify with WHMCS. Please try again.']);
@@ -92,7 +92,7 @@ final class CustomerAuthController
         return redirect()->route('login');
     }
 
-    private function completeLogin(Request $request, mixed $payload): RedirectResponse
+    private function completeLogin(Request $request, mixed $payload, string $apiState = ''): RedirectResponse
     {
         $user = is_array($payload) ? ($payload['data'] ?? null) : null;
         $email = is_array($user) ? (string) ($user['email'] ?? '') : '';
@@ -115,14 +115,14 @@ final class CustomerAuthController
 
         $result = $lookup->json();
         $clientId = is_array($result) && ($result['result'] ?? null) === 'success'
-            ? (int) ($result['client']['id'] ?? $result['userid'] ?? 0)
+            ? (int) ($result['client']['userid'] ?? $result['client']['clientid'] ?? $result['client']['id'] ?? $result['userid'] ?? 0)
             : 0;
 
         if (!$lookup->successful() || $clientId < 1) {
             return redirect()->route('login')->withErrors(['login' => 'Your WHMCS user is authenticated, but a matching billing client could not be resolved. Contact support.']);
         }
 
-        $request->session()->forget(['whmcs_login_api_state', 'whmcs_login_email']);
+        if ($apiState !== '') {\n            try {\n                Http::withHeaders(['X-Api-State' => $apiState])->connectTimeout(5)->timeout(8)\n                    ->withOptions(['verify' => (bool) config('whmcs.verify_ssl', true)])\n                    ->delete($this->apiBase().'/user/session');\n            } catch (Throwable $exception) {\n                report($exception);\n            }\n        }\n\n        $request->session()->forget(['whmcs_login_api_state', 'whmcs_login_email']);
         $request->session()->regenerate();
         $request->session()->put('whmcs_client_id', $clientId);
         $request->session()->put('whmcs_authenticated_at', time());
