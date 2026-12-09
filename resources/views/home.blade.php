@@ -34,8 +34,8 @@
     <nav class="nav" aria-label="Main navigation">
         <a class="brand" href="/"><span class="mark">R</span><span>Resell<em>Nom</em></span></a>
         <div class="nav-actions">
-            <a class="btn btn-outline" href="{{ rtrim(config('whmcs.base_url'), '/') }}/clientarea.php">Login</a>
-            <a class="btn btn-primary" href="{{ rtrim(config('whmcs.base_url'), '/') }}/register.php">Register</a>
+            <a class="btn btn-outline" href="{{ route('login') }}">Login</a>
+            <a class="btn btn-primary" href="{{ route('register') }}">Register</a>
         </div>
     </nav>
 </header>
@@ -46,8 +46,8 @@
             <h1>Your services.<br><span>One simple</span> dashboard.</h1>
             <p class="lead">Manage your hosting, domains, invoices and support in one secure place. Sign in to your ResellNom account or create an account to get started.</p>
             <div class="hero-actions">
-                <a class="btn btn-primary" href="{{ rtrim(config('whmcs.base_url'), '/') }}/clientarea.php">Login to your account&nbsp; →</a>
-                <a class="btn btn-outline" href="{{ rtrim(config('whmcs.base_url'), '/') }}/register.php">Create an account</a>
+                <a class="btn btn-primary" href="{{ route('login') }}">Login to your account&nbsp; →</a>
+                <a class="btn btn-outline" href="{{ route('register') }}">Create an account</a>
             </div>
             <div class="trust"><span class="trust-icon">✓</span> Secure account access powered by ResellNom and WHMCS.</div>
         </div>
