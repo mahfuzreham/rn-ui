@@ -3,34 +3,41 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\InstallerController;
+use App\Http\Controllers\PortalActionController;
+use App\Http\Controllers\PortalAdminController;
 use App\Http\Controllers\SSOController;
+use App\Http\Middleware\EnsurePortalAdmin;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/install', [InstallerController::class, 'show'])
-    ->middleware('throttle:10,1')
-    ->name('installer.show');
-
-Route::post('/install', [InstallerController::class, 'install'])
-    ->middleware('throttle:5,1')
-    ->name('installer.install');
-
-Route::get('/sso/consume', [SSOController::class, 'consume'])
-    ->middleware('throttle:10,1')
-    ->name('sso.consume');
+Route::get('/install', [InstallerController::class, 'show'])->middleware('throttle:10,1')->name('installer.show');
+Route::post('/install', [InstallerController::class, 'install'])->middleware('throttle:5,1')->name('installer.install');
+Route::get('/sso/consume', [SSOController::class, 'consume'])->middleware('throttle:10,1')->name('sso.consume');
 
 Route::get('/', function () {
-    if (!is_file(storage_path('app/installed.lock'))) {
-        return redirect()->route('installer.show');
-    }
-
+    if (!is_file(storage_path('app/installed.lock'))) return redirect()->route('installer.show');
     return redirect()->route('dashboard');
 });
 
 Route::middleware('whmcs.client')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/logout', [SSOController::class, 'logout'])->name('logout');
+    Route::get('/orders', [PortalActionController::class, 'orders'])->name('orders');
+    Route::post('/orders', [PortalActionController::class, 'placeOrder'])->middleware('throttle:5,1')->name('orders.submit');
+    Route::get('/invoices/{invoice}/pay', [PortalActionController::class, 'payInvoice'])->whereNumber('invoice')->name('invoices.pay');
+    Route::get('/support/new', [PortalActionController::class, 'tickets'])->name('tickets.create');
+    Route::post('/support', [PortalActionController::class, 'openTicket'])->middleware('throttle:5,1')->name('tickets.submit');
+    Route::post('/support/{ticket}/reply', [PortalActionController::class, 'replyTicket'])->whereNumber('ticket')->middleware('throttle:5,1')->name('tickets.reply');
+    Route::get('/student-discount', [PortalActionController::class, 'studentDiscount'])->name('student-discount');
 });
 
-Route::get('/health/whmcs', [HealthController::class, 'whmcs'])
-    ->middleware('throttle:10,1')
-    ->name('health.whmcs');
+Route::prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/login', [PortalAdminController::class, 'login'])->name('login');
+    Route::post('/login', [PortalAdminController::class, 'authenticate'])->middleware('throttle:5,1')->name('authenticate');
+    Route::middleware(EnsurePortalAdmin::class)->group(function (): void {
+        Route::get('/settings', [PortalAdminController::class, 'settings'])->name('settings');
+        Route::post('/settings', [PortalAdminController::class, 'save'])->middleware('throttle:5,1')->name('settings.save');
+        Route::post('/logout', [PortalAdminController::class, 'logout'])->name('logout');
+    });
+});
+
+Route::get('/health/whmcs', [HealthController::class, 'whmcs'])->middleware('throttle:10,1')->name('health.whmcs');
