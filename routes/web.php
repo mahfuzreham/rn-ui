@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\InstallerController;
@@ -13,7 +14,10 @@ Route::get('/install', [InstallerController::class, 'show'])->middleware('thrott
 Route::get('/install/complete', [InstallerController::class, 'complete'])->middleware('throttle:10,1')->name('installer.complete');
 Route::post('/install/check-whmcs', [InstallerController::class, 'checkWhmcsPermissions'])->middleware('throttle:5,1')->name('installer.check-whmcs');
 Route::post('/install', [InstallerController::class, 'install'])->middleware('throttle:5,1')->name('installer.install');
-Route::get('/sso/consume', [SSOController::class, 'consume'])->middleware('throttle:10,1')->name('sso.consume');\nRoute::get('/login', [CustomerAuthController::class, 'show'])->name('login');\nRoute::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.authenticate');\nRoute::post('/login/verify', [CustomerAuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1')->name('login.verify');
+Route::get('/sso/consume', [SSOController::class, 'consume'])->middleware('throttle:10,1')->name('sso.consume');
+Route::get('/login', [CustomerAuthController::class, 'show'])->name('login');
+Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.authenticate');
+Route::post('/login/verify', [CustomerAuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1')->name('login.verify');
 
 Route::get('/', function () {
     if (!is_file(storage_path('app/installed.lock'))) return redirect()->route('installer.show');
