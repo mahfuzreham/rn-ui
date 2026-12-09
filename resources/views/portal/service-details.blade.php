@@ -9,7 +9,15 @@
     $registered = $service['regdate'] ?? $service['registrationdate'] ?? '—';
     $nextDue = $service['nextduedate'] ?? '—';
     $amount = $service['recurringamount'] ?? null;
-    $currency = $service['currency'] ?? '';
+    $currencyCode = (string) ($currencyInfo['code'] ?? (is_string($service['currency'] ?? null) ? $service['currency'] : ''));
+    $currencyPrefix = (string) ($currencyInfo['prefix'] ?? '');
+    $currencySuffix = (string) ($currencyInfo['suffix'] ?? '');
+    if ($currencyCode === 'BDT' && $currencyPrefix === '' && $currencySuffix === '') {
+        $currencyPrefix = '৳';
+    }
+    $formattedAmount = $amount !== null
+        ? trim($currencyPrefix . number_format((float) $amount, 2) . ($currencySuffix !== '' ? ' ' . $currencySuffix : ''))
+        : '—';
     $billing = $service['billingcycle'] ?? '';
     $server = $service['servername'] ?? $service['serverhostname'] ?? '—';
     $ip = $service['dedicatedip'] ?? $service['serverip'] ?? '—';
@@ -33,7 +41,7 @@
         <div class="detail-fact"><span class="fact-icon">◉</span><div><small>Status</small><strong>{{ $status }}</strong></div></div>
         <div class="detail-fact"><span class="fact-icon">▦</span><div><small>Registration date</small><strong>{{ $registered }}</strong></div></div>
         <div class="detail-fact"><span class="fact-icon">◷</span><div><small>Renewal date</small><strong>{{ $nextDue }}</strong></div></div>
-        <div class="detail-fact"><span class="fact-icon">＄</span><div><small>Recurring amount</small><strong>{{ $amount !== null ? trim($currency.' '.number_format((float)$amount,2).' / '.($billing ?: 'billing cycle')) : '—' }}</strong></div></div>
+        <div class="detail-fact"><span class="fact-icon">＄</span><div><small>Recurring amount</small><strong>{{ $amount !== null ? $formattedAmount.' / '.($billing ?: 'billing cycle') : '—' }}</strong></div></div>
         <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Payment method</small><strong>{{ $service['paymentmethod'] ?? 'Managed in billing account' }}</strong></div></div>
         <div class="detail-fact"><span class="fact-icon">▦</span><div><small>Service type</small><strong>{{ $service['groupname'] ?? $service['type'] ?? 'Hosting' }}</strong></div></div>
     </div>
