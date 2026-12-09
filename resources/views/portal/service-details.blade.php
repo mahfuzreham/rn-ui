@@ -22,7 +22,6 @@
     $diskPct = $diskLimit > 0 ? min(100, $diskUsed / $diskLimit * 100) : 0;
     $bwPct = $bwLimit > 0 ? min(100, $bwUsed / $bwLimit * 100) : 0;
     $formatBytes = static function(float $mb): string { return $mb >= 1024 ? number_format($mb / 1024, 2).' GB' : number_format($mb, 0).' MB'; };
-    $whmcsProductUrl = rtrim(config('whmcs.base_url'), '/').'/clientarea.php?action=productdetails&id='.$serviceId;
 @endphp
 <div class="portal-page-heading"><div><div class="eyebrow">MY SERVICES / SERVICE DETAILS</div><h1 class="page-title">Service details</h1></div><a class="outline-button" href="{{ route('services') }}">← Back to services</a></div>
 
@@ -43,12 +42,12 @@
 <section class="detail-card">
     <div class="detail-card-heading"><h2>Control panel access</h2></div>
     <div class="detail-facts detail-facts-four">
-        <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Control panel</small><a class="green-button" href="{{ $whmcsProductUrl }}">Manage hosting account</a></div></div>
-        <div class="detail-fact"><span class="fact-icon">♙</span><div><small>Username</small><strong>{{ $service['username'] ?? 'View in WHMCS' }}</strong></div></div>
-        <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Password</small><strong class="muted">Protected — view securely in WHMCS</strong></div></div>
-        <div class="detail-fact"><span class="fact-icon">♢</span><div><small>Security</small><a class="outline-button" href="{{ $whmcsProductUrl }}">Account security</a></div></div>
+        <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Control panel</small><a class="green-button" href="{{ route('tickets.create') }}">Request access help</a></div></div>
+        <div class="detail-fact"><span class="fact-icon">♙</span><div><small>Username</small><strong>{{ $service['username'] ?? 'Not available' }}</strong></div></div>
+        <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Password</small><strong class="muted">Protected for your security</strong></div></div>
+        <div class="detail-fact"><span class="fact-icon">♢</span><div><small>Security</small><a class="outline-button" href="{{ route('tickets.create') }}">Contact support</a></div></div>
     </div>
-    <p class="detail-security-note">For your security, hosting passwords are not exposed in this portal page. Use the secure WHMCS service controls to view or update credentials.</p>
+    <p class="detail-security-note">For your security, hosting passwords are never displayed here. Contact support if you need help accessing your control panel.</p>
 </section>
 
 <section class="detail-card">
