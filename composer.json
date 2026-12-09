@@ -1,11 +1,11 @@
 {
   "name": "resellnom/client-portal",
   "type": "project",
-  "description": "ResellNom Laravel client portal backed by WHMCS",
+  "description": "Standalone ResellNom hosting and billing automation platform",
   "keywords": [
     "resellnom",
     "laravel",
-    "whmcs",
+    "billing",\n    "automation",
     "hosting"
   ],
   "license": "proprietary",
