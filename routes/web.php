@@ -22,22 +22,22 @@ Route::get('/', function () {
 });
 
 Route::middleware('whmcs.client')->group(function (): void {
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->middleware('portal.feature:dashboard')->name('dashboard');
     Route::post('/logout', [SSOController::class, 'logout'])->name('logout');
-    Route::get('/services', [PortalPageController::class, 'services'])->name('services');
-    Route::get('/services/{service}', [PortalPageController::class, 'serviceDetails'])->whereNumber('service')->name('services.show');
-    Route::get('/domains', [PortalPageController::class, 'domains'])->name('domains');
-    Route::get('/domains/{domain}', [PortalPageController::class, 'domainDetails'])->whereNumber('domain')->name('domains.show');
-    Route::get('/invoices', [PortalPageController::class, 'invoices'])->name('invoices');
-    Route::get('/support', [PortalPageController::class, 'support'])->name('support.index');
-    Route::get('/orders', [PortalActionController::class, 'orders'])->name('orders');
-    Route::post('/orders', [PortalActionController::class, 'placeOrder'])->middleware('throttle:5,1')->name('orders.submit');
+    Route::get('/services', [PortalPageController::class, 'services'])->middleware('portal.feature:services')->name('services');
+    Route::get('/services/{service}', [PortalPageController::class, 'serviceDetails'])->whereNumber('service')->middleware('portal.feature:services')->name('services.show');
+    Route::get('/domains', [PortalPageController::class, 'domains'])->middleware('portal.feature:domains')->name('domains');
+    Route::get('/domains/{domain}', [PortalPageController::class, 'domainDetails'])->whereNumber('domain')->middleware('portal.feature:domains')->name('domains.show');
+    Route::get('/invoices', [PortalPageController::class, 'invoices'])->middleware('portal.feature:invoices')->name('invoices');
+    Route::get('/support', [PortalPageController::class, 'support'])->middleware('portal.feature:support')->name('support.index');
+    Route::get('/orders', [PortalActionController::class, 'orders'])->middleware('portal.feature:orders')->name('orders');
+    Route::post('/orders', [PortalActionController::class, 'placeOrder'])->middleware('throttle:5,1')->middleware('portal.feature:orders')->name('orders.submit');
     Route::get('/invoices/{invoice}/pay', [PortalActionController::class, 'payInvoice'])->whereNumber('invoice')->name('invoices.pay');
-    Route::get('/support/new', [PortalActionController::class, 'tickets'])->name('tickets.create');
-    Route::get('/support/{ticket}', [PortalActionController::class, 'showTicket'])->whereNumber('ticket')->name('tickets.show');
-    Route::post('/support', [PortalActionController::class, 'openTicket'])->middleware('throttle:5,1')->name('tickets.submit');
-    Route::post('/support/{ticket}/reply', [PortalActionController::class, 'replyTicket'])->whereNumber('ticket')->middleware('throttle:5,1')->name('tickets.reply');
-    Route::get('/student-discount', [PortalActionController::class, 'studentDiscount'])->name('student-discount');
+    Route::get('/support/new', [PortalActionController::class, 'tickets'])->middleware('portal.feature:support')->name('tickets.create');
+    Route::get('/support/{ticket}', [PortalActionController::class, 'showTicket'])->whereNumber('ticket')->middleware('portal.feature:support')->name('tickets.show');
+    Route::post('/support', [PortalActionController::class, 'openTicket'])->middleware('throttle:5,1')->middleware('portal.feature:support')->name('tickets.submit');
+    Route::post('/support/{ticket}/reply', [PortalActionController::class, 'replyTicket'])->whereNumber('ticket')->middleware('throttle:5,1')->middleware('portal.feature:support')->name('tickets.reply');
+    Route::get('/student-discount', [PortalActionController::class, 'studentDiscount'])->middleware('portal.feature:student_discount')->name('student-discount');
 });
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
