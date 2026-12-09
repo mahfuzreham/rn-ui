@@ -36,7 +36,7 @@ final class BillingController
             ]);
             $invoiceNumber = 'INV-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8));
             $invoiceId = DB::table('billing_invoices')->insertGetId([
-                'customer_id' => $customerId, 'invoice_number' => $invoiceNumber, 'status' => 'unpaid',
+                'customer_id' => $customerId, 'order_id' => $orderId, 'invoice_number' => $invoiceNumber, 'status' => 'unpaid',
                 'currency_code' => $item->currency_code, 'subtotal' => $total, 'tax' => 0, 'total' => $total,
                 'balance' => $total, 'issued_at' => now()->toDateString(), 'due_at' => now()->addDays(3)->toDateString(),
                 'created_at' => now(), 'updated_at' => now(),
