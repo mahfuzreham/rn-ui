@@ -32,7 +32,7 @@ Route::middleware('whmcs.client')->group(function (): void {
     Route::get('/support', [PortalPageController::class, 'support'])->middleware('portal.feature:support')->name('support.index');
     Route::get('/orders', [PortalActionController::class, 'orders'])->middleware('portal.feature:orders')->name('orders');
     Route::post('/orders', [PortalActionController::class, 'placeOrder'])->middleware('throttle:5,1')->middleware('portal.feature:orders')->name('orders.submit');
-    Route::get('/invoices/{invoice}/pay', [PortalActionController::class, 'payInvoice'])->whereNumber('invoice')->name('invoices.pay');
+    Route::get('/invoices/{invoice}/pay', [PortalActionController::class, 'payInvoice'])->whereNumber('invoice')->middleware('portal.feature:invoices')->name('invoices.pay');
     Route::get('/support/new', [PortalActionController::class, 'tickets'])->middleware('portal.feature:support')->name('tickets.create');
     Route::get('/support/{ticket}', [PortalActionController::class, 'showTicket'])->whereNumber('ticket')->middleware('portal.feature:support')->name('tickets.show');
     Route::post('/support', [PortalActionController::class, 'openTicket'])->middleware('throttle:5,1')->middleware('portal.feature:support')->name('tickets.submit');
@@ -45,7 +45,11 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::post('/login', [PortalAdminController::class, 'authenticate'])->middleware('throttle:5,1')->name('authenticate');
     Route::middleware(EnsurePortalAdmin::class)->group(function (): void {
         Route::get('/settings', [PortalAdminController::class, 'settings'])->name('settings');
-        Route::post('/settings/integration', [PortalAdminController::class, 'saveIntegration'])->middleware('throttle:5,1')->name('settings.integration');\n        Route::post('/settings/test-integration', [PortalAdminController::class, 'testIntegration'])->middleware('throttle:3,1')->name('settings.test-integration');\n        Route::post('/settings/features', [PortalAdminController::class, 'saveFeatures'])->middleware('throttle:5,1')->name('settings.features');\n        Route::post('/promotions', [PortalAdminController::class, 'savePromotion'])->middleware('throttle:5,1')->name('promotions.store');\n        Route::delete('/promotions/{promotion}', [PortalAdminController::class, 'deletePromotion'])->name('promotions.delete');
+        Route::post('/settings/integration', [PortalAdminController::class, 'saveIntegration'])->middleware('throttle:5,1')->name('settings.integration');
+        Route::post('/settings/test-integration', [PortalAdminController::class, 'testIntegration'])->middleware('throttle:3,1')->name('settings.test-integration');
+        Route::post('/settings/features', [PortalAdminController::class, 'saveFeatures'])->middleware('throttle:5,1')->name('settings.features');
+        Route::post('/promotions', [PortalAdminController::class, 'savePromotion'])->middleware('throttle:5,1')->name('promotions.store');
+        Route::delete('/promotions/{promotion}', [PortalAdminController::class, 'deletePromotion'])->name('promotions.delete');
         Route::post('/logout', [PortalAdminController::class, 'logout'])->name('logout');
     });
 });
