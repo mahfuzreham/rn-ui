@@ -18,13 +18,13 @@
         </a>
         <div class="nav-label">WORKSPACE</div>
         <nav class="nav-menu" aria-label="Main navigation">
-            <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="nav-icon">⌂</span><span>Dashboard</span></a>
-            <a class="nav-link {{ request()->routeIs('services*') ? 'active' : '' }}" href="{{ route('services') }}"><span class="nav-icon">▤</span><span>My Services</span></a>
-            <a class="nav-link {{ request()->routeIs('domains*') ? 'active' : '' }}" href="{{ route('domains') }}"><span class="nav-icon">◎</span><span>Domains</span></a>
-            <a class="nav-link {{ request()->routeIs('invoices*') ? 'active' : '' }}" href="{{ route('invoices') }}"><span class="nav-icon">▧</span><span>Invoices</span></a>
-            <a class="nav-link {{ request()->routeIs('support.*','tickets.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><span class="nav-icon">▱</span><span>Support Tickets</span></a>
-            <a class="nav-link {{ request()->routeIs('orders') ? 'active' : '' }}" href="{{ route('orders') }}"><span class="nav-icon">▣</span><span>Order Hosting</span></a>
-            <a class="nav-link {{ request()->routeIs('student-discount') ? 'active' : '' }}" href="{{ route('student-discount') }}"><span class="nav-icon">◇</span><span>Student Discount</span></a>
+            @if($portalFeatures['dashboard'] ?? true)<a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="nav-icon">⌂</span><span>Dashboard</span></a>@endif
+            @if($portalFeatures['services'] ?? true)<a class="nav-link {{ request()->routeIs('services*') ? 'active' : '' }}" href="{{ route('services') }}"><span class="nav-icon">▤</span><span>My Services</span></a>@endif
+            @if($portalFeatures['domains'] ?? true)<a class="nav-link {{ request()->routeIs('domains*') ? 'active' : '' }}" href="{{ route('domains') }}"><span class="nav-icon">◎</span><span>Domains</span></a>@endif
+            @if($portalFeatures['invoices'] ?? true)<a class="nav-link {{ request()->routeIs('invoices*') ? 'active' : '' }}" href="{{ route('invoices') }}"><span class="nav-icon">▧</span><span>Invoices</span></a>@endif
+            @if($portalFeatures['support'] ?? true)<a class="nav-link {{ request()->routeIs('support.*','tickets.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><span class="nav-icon">▱</span><span>Support Tickets</span></a>@endif
+            @if($portalFeatures['orders'] ?? true)<a class="nav-link {{ request()->routeIs('orders') ? 'active' : '' }}" href="{{ route('orders') }}"><span class="nav-icon">▣</span><span>Order Hosting</span></a>@endif
+            @if($portalFeatures['student_discount'] ?? true)<a class="nav-link {{ request()->routeIs('student-discount') ? 'active' : '' }}" href="{{ route('student-discount') }}"><span class="nav-icon">◇</span><span>Student Discount</span></a>@endif
         </nav>
         <div class="sidebar-help">
             <div class="help-icon">♧</div>
