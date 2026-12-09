@@ -16,6 +16,10 @@ Route::prefix('client')->name('customer.')->group(function (): void {
     Route::get('/login', [CustomerAuthController::class, 'login'])->name('login');
     Route::post('/login', [CustomerAuthController::class, 'authenticate'])->middleware('throttle:5,1')->name('authenticate');
     Route::get('/register', [CustomerAuthController::class, 'register'])->name('register');
+    Route::get('/forgot-password', [CustomerAuthController::class, 'forgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [CustomerAuthController::class, 'sendResetLink'])->middleware('throttle:3,1')->name('password.email');
+    Route::get('/reset-password', [CustomerAuthController::class, 'resetPassword'])->name('password.reset');
+    Route::post('/reset-password', [CustomerAuthController::class, 'updatePassword'])->middleware('throttle:5,1')->name('password.update');
     Route::post('/register', [CustomerAuthController::class, 'store'])->middleware('throttle:3,1')->name('store');
     Route::get('/', [CustomerAuthController::class, 'dashboard'])->name('dashboard');
     Route::get('/catalog', [BillingController::class, 'catalog'])->name('catalog');
