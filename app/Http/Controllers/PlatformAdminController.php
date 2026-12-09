@@ -203,6 +203,33 @@ final class PlatformAdminController
         return back()->with('status', ucfirst($type).' saved disabled. Install and test its provider driver before enabling.');
     }
 
+
+    public function testIntegration(string $type, string $key): RedirectResponse
+    {
+        abort_unless(in_array($type, ['panel', 'registrar'], true), 404);
+        $table = $type === 'panel' ? 'platform_hosting_panels' : 'platform_domain_registrars';
+        $keyColumn = $type === 'panel' ? 'panel_key' : 'registrar_key';
+        $record = DB::table($table)->where($keyColumn, $key)->first();
+        abort_unless($record, 404);
+        try {
+            $credentials = $record->credentials_encrypted ? json_decode(Crypt::decryptString($record->credentials_encrypted), true, 512, JSON_THROW_ON_ERROR) : [];
+            if ($type === 'panel' && $record->driver === \\App\\Modules\\Hosting\\CpanelWhmDriver::class) {
+                $driver = new \\App\\Modules\\Hosting\\CpanelWhmDriver((string) $record->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['token'] ?? ''));
+                $driver->testConnection();
+            } elseif ($type === 'registrar' && $record->driver === \\App\\Modules\\Domains\\SpaceshipRegistrarDriver::class) {
+                $driver = new \\App\\Modules\\Domains\\SpaceshipRegistrarDriver((string) ($credentials['api_key'] ?? ''), (string) ($credentials['api_secret'] ?? ''));
+                $driver->testConnection();
+            } else {
+                return back()->withErrors(['integration' => 'No safe built-in connection tester exists for this driver yet.']);
+            }
+            DB::table($table)->where('id', $record->id)->update(['enabled' => true, 'updated_at' => now()]);
+            return back()->with('status', 'Provider connection test passed. Integration enabled.');
+        } catch (\\Throwable $exception) {
+            report($exception);
+            return back()->withErrors(['integration' => 'Connection test failed. Verify endpoint, credentials, API scopes and TLS certificate.']);
+        }
+    }
+
     public function logout(Request $request): RedirectResponse
     {
         $request->session()->forget('platform_admin_id');
