@@ -42,10 +42,10 @@
 <section class="detail-card">
     <div class="detail-card-heading"><h2>Control Panel Login Details</h2></div>
     <div class="detail-facts detail-facts-four">
-        <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Control panel</small><a class="green-button" href="{{ route('tickets.create') }}">Login to Hosting Account</a></div></div>
+        <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Control panel</small><a class="green-button" href="{{ route('tickets.create') }}">Get Login Help</a></div></div>
         <div class="detail-fact"><span class="fact-icon">♙</span><div><small>Username</small><strong>{{ $service['username'] ?? 'Not available' }}</strong></div></div>
         <div class="detail-fact"><span class="fact-icon">▣</span><div><small>Password</small><strong class="muted">••••••••</strong></div></div>
-        <div class="detail-fact"><span class="fact-icon">♢</span><div><small>Security</small><a class="outline-button" href="{{ route('tickets.create') }}">Change Password</a></div></div>
+        <div class="detail-fact"><span class="fact-icon">♢</span><div><small>Security</small><a class="outline-button" href="{{ route('tickets.create') }}">Request Password Reset</a></div></div>
     </div>
     <p class="detail-security-note">For your security, password details remain protected. Use the secure support process if you need to reset your hosting password.</p>
 </section>
