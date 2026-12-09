@@ -28,7 +28,6 @@ final class InstallerController
         }
 
         $validated = $request->validate([
-            'installer_token' => ['required', 'string', 'max:128'],
             'app_url' => ['required', 'url', 'starts_with:https://'],
             'whmcs_base_url' => ['required', 'url', 'starts_with:https://'],
             'whmcs_identifier' => ['required', 'string', 'max:255'],
@@ -36,12 +35,6 @@ final class InstallerController
             'whmcs_sso_secret' => ['required', 'string', 'min:48', 'max:255'],
         ]);
 
-        $tokenPath = storage_path('app/installer.token');
-        $storedHash = is_file($tokenPath) ? trim((string) file_get_contents($tokenPath)) : '';
-
-        if ($storedHash === '' || !hash_equals($storedHash, hash('sha256', $validated['installer_token']))) {
-            return back()->withErrors(['installer_token' => 'Invalid or expired installer token.']);
-        }
 
         $host = strtolower((string) parse_url($validated['whmcs_base_url'], PHP_URL_HOST));
         $allowedHost = strtolower((string) config('whmcs.allowed_host', 'my.resellnom.com'));
@@ -71,7 +64,7 @@ final class InstallerController
             if (!is_array($result) || ($result['result'] ?? null) !== 'success') {
                 return back()->withErrors([
                     'whmcs_identifier' => 'WHMCS API test failed. Check credentials, API role permissions and Server B IP allowlist.',
-                ])->withInput($request->except(['installer_token', 'whmcs_secret', 'whmcs_sso_secret']));
+                ])->withInput($request->except(['whmcs_secret', 'whmcs_sso_secret']));
             }
         } catch (Throwable $exception) {
             report($exception);
@@ -83,7 +76,7 @@ final class InstallerController
         $envPath = base_path('.env');
         if (!is_file($envPath) || !is_writable($envPath)) {
             return back()->withErrors([
-                'installer_token' => 'The private .env file must exist and be writable. Copy .env.example to .env from Terminal first.',
+                'setup' => 'The private .env file must exist and be writable. Copy .env.example to .env from Terminal first.',
             ]);
         }
 
@@ -115,19 +108,18 @@ final class InstallerController
         $temporary = $envPath . '.install-tmp';
         if (file_put_contents($temporary, $contents, LOCK_EX) === false || !rename($temporary, $envPath)) {
             @unlink($temporary);
-            return back()->withErrors(['installer_token' => 'Unable to save .env configuration.']);
+            return back()->withErrors(['setup' => 'Unable to save .env configuration.']);
         }
 
         @chmod($envPath, 0600);
 
         $lockDirectory = storage_path('app');
         if (!is_dir($lockDirectory) && !mkdir($lockDirectory, 0700, true) && !is_dir($lockDirectory)) {
-            return back()->withErrors(['installer_token' => 'Unable to create private installation lock directory.']);
+            return back()->withErrors(['setup' => 'Unable to create private installation lock directory.']);
         }
 
         file_put_contents(storage_path('app/installed.lock'), now()->toIso8601String(), LOCK_EX);
         @chmod(storage_path('app/installed.lock'), 0600);
-        @unlink($tokenPath);
 
         return redirect()->route('dashboard')->with('status', 'Portal configuration saved. Refresh Laravel configuration cache from Terminal.');
     }
