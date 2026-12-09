@@ -213,20 +213,20 @@ final class PlatformAdminController
         abort_unless($record, 404);
         try {
             $credentials = $record->credentials_encrypted ? json_decode(Crypt::decryptString($record->credentials_encrypted), true, 512, JSON_THROW_ON_ERROR) : [];
-            if ($type === 'gateway' && $record->driver === \App\\Modules\\Payments\\ShurjoPayV2Driver::class) {
-                $driver = new \App\\Modules\\Payments\\ShurjoPayV2Driver((string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''), (string) ($credentials['prefix'] ?? ''), (bool) $record->test_mode);
+            if ($type === 'gateway' && $record->driver === \App\Modules\Payments\ShurjoPayV2Driver::class) {
+                $driver = new \App\Modules\Payments\ShurjoPayV2Driver((string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''), (string) ($credentials['prefix'] ?? ''), (bool) $record->test_mode);
                 $driver->testConnection();
-            } elseif ($type === 'gateway' && $record->driver === \App\\Modules\\Payments\\BkashTokenizedCheckoutDriver::class) {
-                $driver = new \App\\Modules\\Payments\\BkashTokenizedCheckoutDriver((string) ($credentials['app_key'] ?? ''), (string) ($credentials['app_secret'] ?? ''), (string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''), (bool) $record->test_mode);
+            } elseif ($type === 'gateway' && $record->driver === \App\Modules\Payments\BkashTokenizedCheckoutDriver::class) {
+                $driver = new \App\Modules\Payments\BkashTokenizedCheckoutDriver((string) ($credentials['app_key'] ?? ''), (string) ($credentials['app_secret'] ?? ''), (string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''), (bool) $record->test_mode);
                 $driver->testConnection();
-            } elseif ($type === 'panel' && $record->driver === \App\\Modules\\Hosting\\CpanelWhmDriver::class) {
-                $driver = new \App\\Modules\\Hosting\\CpanelWhmDriver((string) $record->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['token'] ?? ''));
+            } elseif ($type === 'panel' && $record->driver === \App\Modules\Hosting\CpanelWhmDriver::class) {
+                $driver = new \App\Modules\Hosting\CpanelWhmDriver((string) $record->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['token'] ?? ''));
                 $driver->testConnection();
-            } elseif ($type === 'panel' && $record->driver === \App\\Modules\\Hosting\\PleskXmlApiDriver::class) {
-                $driver = new \App\\Modules\\Hosting\\PleskXmlApiDriver((string) $record->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''));
+            } elseif ($type === 'panel' && $record->driver === \App\Modules\Hosting\PleskXmlApiDriver::class) {
+                $driver = new \App\Modules\Hosting\PleskXmlApiDriver((string) $record->base_url, (string) ($credentials['username'] ?? ''), (string) ($credentials['password'] ?? ''));
                 $driver->testConnection();
-            } elseif ($type === 'registrar' && $record->driver === \App\\Modules\\Domains\\SpaceshipRegistrarDriver::class) {
-                $driver = new \App\\Modules\\Domains\\SpaceshipRegistrarDriver((string) ($credentials['api_key'] ?? ''), (string) ($credentials['api_secret'] ?? ''));
+            } elseif ($type === 'registrar' && $record->driver === \App\Modules\Domains\SpaceshipRegistrarDriver::class) {
+                $driver = new \App\Modules\Domains\SpaceshipRegistrarDriver((string) ($credentials['api_key'] ?? ''), (string) ($credentials['api_secret'] ?? ''));
                 $driver->testConnection();
             } else {
                 return back()->withErrors(['integration' => 'No safe built-in connection tester exists for this driver yet.']);
