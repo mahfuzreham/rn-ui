@@ -49,6 +49,17 @@ final class CustomerAuthController
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        $refCode = strtoupper((string) $request->query('ref', $request->input('ref', '')));
+        if ($refCode !== '') {
+            $affiliate = DB::table('billing_affiliates')->where('referral_code', $refCode)->where('status', 'active')->first();
+            if ($affiliate && (int) $affiliate->customer_id !== $id) {
+                DB::table('billing_affiliate_referrals')->insertOrIgnore([
+                    'affiliate_id' => $affiliate->id, 'referred_customer_id' => $id,
+                    'referral_code' => $refCode, 'attributed_at' => now(),
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
+        }
         $request->session()->regenerate();
         $request->session()->put('billing_customer_id', $id);
         return redirect()->route('customer.dashboard');
