@@ -131,12 +131,15 @@ final class CustomerModulesController
     {
         $customer=$this->customer($request);
         $data=$request->validate(['amount'=>['required','numeric','min:1','max:10000000'],'payout_method'=>['required','in:bKash,Nagad,Bank,USDT'],'payout_details'=>['required','string','max:500']]);
-        $affiliate=DB::table('billing_affiliates')->where('customer_id',$customer->id)->where('status','active')->first();
-        abort_unless($affiliate,403,'Affiliate account is not active.');
-        $available=(float)DB::table('billing_affiliate_commissions')->where('affiliate_id',$affiliate->id)->where('status','available')->sum(DB::raw('amount - withdrawn_amount'));
-        $pending=(float)DB::table('billing_affiliate_withdrawals')->where('affiliate_id',$affiliate->id)->whereIn('status',['pending','approved'])->sum('amount');
-        abort_if((float)$data['amount']>$available-$pending,422,'Withdrawal exceeds your available commission.');
-        DB::table('billing_affiliate_withdrawals')->insert(['affiliate_id'=>$affiliate->id,'amount'=>$data['amount'],'currency_code'=>$customer->currency_code?:'BDT','payout_method'=>$data['payout_method'],'payout_details_encrypted'=>Crypt::encryptString($data['payout_details']),'status'=>'pending','created_at'=>now(),'updated_at'=>now()]);
+        DB::transaction(function()use($customer,$data):void {
+            DB::table('billing_customers')->where('id',$customer->id)->lockForUpdate()->first();
+            $affiliate=DB::table('billing_affiliates')->where('customer_id',$customer->id)->where('status','active')->lockForUpdate()->first();
+            abort_unless($affiliate,403,'Affiliate account is not active.');
+            $currency=$customer->currency_code?:'BDT';
+            $available=(float)DB::table('billing_affiliate_commissions')->where('affiliate_id',$affiliate->id)->where('currency_code',$currency)->where('status','available')->sum(DB::raw('amount - withdrawn_amount'));
+            $pending=(float)DB::table('billing_affiliate_withdrawals')->where('affiliate_id',$affiliate->id)->where('currency_code',$currency)->whereIn('status',['pending','approved'])->sum('amount');
+            abort_if((float)$data['amount']>$available-$pending+0.00000001,422,'Withdrawal exceeds your available commission.');
+            DB::table('billing_affiliate_withdrawals')->insert(['affiliate_id'=>$affiliate->id,'amount'=>$data['amount'],'currency_code'=>$currency,'payout_method'=>$data['payout_method'],'payout_details_encrypted'=>Crypt::encryptString($data['payout_details']),'status'=>'pending','created_at'=>now(),'updated_at'=>now()]);
+        });
         return back()->with('status','Withdrawal request submitted for review.');
-    }
-}
+    }}
