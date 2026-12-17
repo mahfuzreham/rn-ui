@@ -103,6 +103,7 @@ final class PaymentController
                 DB::table('billing_payments')->where('id', $payment->id)->update(['status' => 'completed', 'paid_at' => now(), 'legacy_snapshot' => json_encode($snapshot), 'updated_at' => now()]);
                 DB::table('billing_payment_allocations')->insert(['payment_id' => $payment->id, 'invoice_id' => $invoice->id, 'allocated_amount' => $invoice->balance, 'created_at' => now(), 'updated_at' => now()]);
                 DB::table('billing_invoices')->where('id', $invoice->id)->update(['status' => 'paid', 'balance' => 0, 'paid_at' => now(), 'updated_at' => now()]);
+                AffiliateCommissionService::recordPaidInvoice($invoice);
                 if ($invoice->order_id) {
                     $order = DB::table('billing_orders')->where('id', $invoice->order_id)->lockForUpdate()->first();
                     if ($order && $order->status !== 'paid') {
@@ -164,6 +165,7 @@ final class PaymentController
                     'created_at' => now(), 'updated_at' => now(),
                 ]);
                 DB::table('billing_invoices')->where('id', $invoice->id)->update(['status' => 'paid', 'balance' => 0, 'paid_at' => now(), 'updated_at' => now()]);
+                AffiliateCommissionService::recordPaidInvoice($invoice);
                 if ($invoice->order_id) {
                     $order = DB::table('billing_orders')->where('id', $invoice->order_id)->lockForUpdate()->first();
                     if ($order && $order->status !== 'paid') {
