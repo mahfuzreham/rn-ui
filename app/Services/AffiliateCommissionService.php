@@ -8,7 +8,7 @@ final class AffiliateCommissionService
  {
   $ref=DB::table('billing_affiliate_referrals')->where('referred_customer_id',$invoice->customer_id)->first();
   if(!$ref)return;
-  $affiliate=DB::table('billing_affiliates')->where('id',$ref->affiliate_id)->where('status','active')->first();
+  $affiliate=DB::table('billing_affiliates')->where('id',$ref->affiliate_id)->where('status','active')->lockForUpdate()->first();
   if(!$affiliate)return;
   $prior=DB::table('billing_affiliate_commissions')->where('affiliate_id',$affiliate->id)->where('referred_customer_id',$invoice->customer_id)->count();
   $rate=$prior===0?50.0:10.0;
