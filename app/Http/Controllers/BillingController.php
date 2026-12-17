@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\AffiliateCommissionService;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\View\View;
@@ -136,6 +137,7 @@ final class BillingController
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             DB::table('billing_invoices')->where('id', $invoice->id)->update(['status' => 'paid', 'balance' => 0, 'paid_at' => now(), 'updated_at' => now()]);
+            AffiliateCommissionService::recordPaidInvoice($invoice);
             DB::table('billing_orders')->where('id', $record->id)->update(['status' => 'paid', 'approved_at' => now(), 'updated_at' => now()]);
             DB::table('billing_services')->insert([
                 'customer_id' => $record->customer_id, 'product_id' => $meta['product_id'] ?? null,
