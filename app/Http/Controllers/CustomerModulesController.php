@@ -69,7 +69,7 @@ final class CustomerModulesController
         $currency=$customer->currency_code ?: 'BDT';
         $entries=DB::table('billing_credit_ledger')->where('customer_id',$customer->id)->where('currency_code',$currency)->orderByDesc('occurred_at')->orderByDesc('id')->limit(100)->get();
         $balance=(float)DB::table('billing_credit_ledger')->where('customer_id',$customer->id)->where('currency_code',$currency)->sum('amount');
-        return view('customer.wallet',['customer'=>$customer,'currency'=>$currency,'balance'=>$balance,'entries'=>$entries,'deposits'=>DB::table('billing_wallet_deposit_requests')->where('customer_id',$customer->id)->orderByDesc('id')->get()]);
+        return view('customer.wallet',['customer'=>$customer,'currency'=>$currency,'balance'=>$balance,'entries'=>$entries,'deposits'=>DB::table('billing_wallet_deposit_requests')->where('customer_id',$customer->id)->orderByDesc('id')->get(),'invoices'=>DB::table('billing_invoices')->where('customer_id',$customer->id)->where('status','unpaid')->where('balance','>',0)->orderByDesc('id')->get()]);
     }
 
     public function deposit(Request $request): RedirectResponse
@@ -80,6 +80,35 @@ final class CustomerModulesController
         abort_if($duplicate,422,'This transaction reference has already been submitted.');
         DB::table('billing_wallet_deposit_requests')->insert(['customer_id'=>$customer->id,'amount'=>$data['amount'],'currency_code'=>$customer->currency_code?:'BDT','gateway'=>$data['gateway'],'transaction_reference'=>$data['transaction_reference'],'status'=>'pending','created_at'=>now(),'updated_at'=>now()]);
         return back()->with('status','Deposit request submitted. Wallet balance updates after admin verification.');
+    }
+
+
+    public function payInvoice(Request $request,int $invoiceId): RedirectResponse
+    {
+        $customer=$this->customer($request);
+        DB::transaction(function()use($customer,$invoiceId):void {
+            DB::table('billing_customers')->where('id',$customer->id)->lockForUpdate()->first();
+            $invoice=DB::table('billing_invoices')->where('id',$invoiceId)->where('customer_id',$customer->id)->where('status','unpaid')->lockForUpdate()->first();
+            abort_unless($invoice && (float)$invoice->balance>0,404,'Unpaid invoice not found.');
+            $balance=(float)DB::table('billing_credit_ledger')->where('customer_id',$customer->id)->where('currency_code',$invoice->currency_code)->sum('amount');
+            $amount=(float)$invoice->balance;
+            abort_if($balance+0.00000001<$amount,422,'Insufficient wallet balance in '.$invoice->currency_code.'.');
+            DB::table('billing_credit_ledger')->insert(['customer_id'=>$customer->id,'entry_type'=>'invoice_payment','amount'=>-$amount,'currency_code'=>$invoice->currency_code,'reference'=>'invoice:'.$invoice->id,'description'=>'Wallet payment for invoice '.$invoice->invoice_number,'occurred_at'=>now(),'created_at'=>now(),'updated_at'=>now()]);
+            $paymentId=DB::table('billing_payments')->insertGetId(['customer_id'=>$customer->id,'gateway'=>'wallet','transaction_id'=>'WALLET-'.$invoice->id.'-'.Str::uuid(),'status'=>'completed','amount'=>$amount,'fees'=>0,'currency_code'=>$invoice->currency_code,'paid_at'=>now(),'legacy_snapshot'=>json_encode(['invoice_id'=>$invoice->id]),'created_at'=>now(),'updated_at'=>now()]);
+            DB::table('billing_payment_allocations')->insert(['payment_id'=>$paymentId,'invoice_id'=>$invoice->id,'allocated_amount'=>$amount,'created_at'=>now(),'updated_at'=>now()]);
+            DB::table('billing_invoices')->where('id',$invoice->id)->update(['status'=>'paid','balance'=>0,'paid_at'=>now(),'updated_at'=>now()]);
+            \\App\\Services\\AffiliateCommissionService::recordPaidInvoice($invoice);
+            if($invoice->order_id){
+                $order=DB::table('billing_orders')->where('id',$invoice->order_id)->lockForUpdate()->first();
+                if($order && $order->status!=='paid'){
+                    DB::table('billing_orders')->where('id',$order->id)->update(['status'=>'paid','approved_at'=>now(),'updated_at'=>now()]);
+                    $meta=json_decode($order->order_data??'{}',true)?:[];
+                    $already=DB::table('billing_services')->where('service_metadata','like','%"order_id":'.$order->id.'%')->exists();
+                    if(!$already) DB::table('billing_services')->insert(['customer_id'=>$order->customer_id,'product_id'=>$meta['product_id']??null,'service_type'=>$meta['product_type']??'hosting','status'=>'pending','domain'=>$meta['domain']??null,'recurring_amount'=>$meta['recurring_amount']??$order->total,'currency_code'=>$order->currency_code,'billing_cycle'=>$meta['billing_cycle']??null,'registration_date'=>now()->toDateString(),'next_due_date'=>match($meta['billing_cycle']??'monthly'){'one_time'=>null,'quarterly'=>now()->addMonths(3)->toDateString(),'semi_annually'=>now()->addMonths(6)->toDateString(),'annually'=>now()->addYear()->toDateString(),'biennially'=>now()->addYears(2)->toDateString(),'triennially'=>now()->addYears(3)->toDateString(),default=>now()->addMonth()->toDateString()},'service_metadata'=>json_encode(['order_id'=>$order->id,'provisioning_status'=>'awaiting_provider']),'created_at'=>now(),'updated_at'=>now()]);
+                }
+            }
+        });
+        return back()->with('status','Invoice paid successfully using your wallet.');
     }
 
     public function affiliate(Request $request): View
