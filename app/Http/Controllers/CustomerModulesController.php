@@ -97,7 +97,7 @@ final class CustomerModulesController
             $paymentId=DB::table('billing_payments')->insertGetId(['customer_id'=>$customer->id,'gateway'=>'wallet','transaction_id'=>'WALLET-'.$invoice->id.'-'.Str::uuid(),'status'=>'completed','amount'=>$amount,'fees'=>0,'currency_code'=>$invoice->currency_code,'paid_at'=>now(),'legacy_snapshot'=>json_encode(['invoice_id'=>$invoice->id]),'created_at'=>now(),'updated_at'=>now()]);
             DB::table('billing_payment_allocations')->insert(['payment_id'=>$paymentId,'invoice_id'=>$invoice->id,'allocated_amount'=>$amount,'created_at'=>now(),'updated_at'=>now()]);
             DB::table('billing_invoices')->where('id',$invoice->id)->update(['status'=>'paid','balance'=>0,'paid_at'=>now(),'updated_at'=>now()]);
-            \\App\\Services\\AffiliateCommissionService::recordPaidInvoice($invoice);
+            \App\Services\AffiliateCommissionService::recordPaidInvoice($invoice);
             if($invoice->order_id){
                 $order=DB::table('billing_orders')->where('id',$invoice->order_id)->lockForUpdate()->first();
                 if($order && $order->status!=='paid'){
