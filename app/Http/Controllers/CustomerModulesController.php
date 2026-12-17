@@ -122,7 +122,7 @@ final class CustomerModulesController
     {
         $customer=$this->customer($request);
         $exists=DB::table('billing_affiliates')->where('customer_id',$customer->id)->exists();
-        if(!$exists) DB::table('billing_affiliates')->insert(['customer_id'=>$customer->id,'referral_code'=>strtoupper(Str::random(10)),'status'=>'pending','created_at'=>now(),'updated_at'=>now()]);
+        if(!$exists) DB::table('billing_affiliates')->insertOrIgnore(['customer_id'=>$customer->id,'referral_code'=>strtoupper(Str::random(10)),'status'=>'pending','created_at'=>now(),'updated_at'=>now()]);
         return back()->with('status','Affiliate application submitted. Your referral code will be active after review.');
     }
 
