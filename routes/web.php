@@ -6,6 +6,7 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\CustomerModulesController;
+use App\Http\Controllers\CustomerModulesAdminController;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware(EnsurePlatformAdmin::class)->group(function (): void {
         Route::get('/', [PlatformAdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/modules', [PlatformAdminController::class, 'modules'])->name('modules');
+        Route::get('/customer-modules', [CustomerModulesAdminController::class, 'index'])->name('customer-modules');
+        Route::post('/customer-modules/deposits/{id}', [CustomerModulesAdminController::class, 'deposit'])->whereNumber('id')->name('customer-modules.deposits');
+        Route::post('/customer-modules/affiliates/{id}', [CustomerModulesAdminController::class, 'affiliate'])->whereNumber('id')->name('customer-modules.affiliates');
+        Route::post('/customer-modules/withdrawals/{id}', [CustomerModulesAdminController::class, 'withdrawal'])->whereNumber('id')->name('customer-modules.withdrawals');
+        Route::post('/customer-modules/tickets/{id}', [CustomerModulesAdminController::class, 'ticket'])->whereNumber('id')->name('customer-modules.tickets');
+
         Route::get('/products', [BillingController::class, 'products'])->name('products');
         Route::post('/products', [BillingController::class, 'storeProduct'])->middleware('throttle:10,1')->name('products.store');
         Route::get('/orders', [BillingController::class, 'orders'])->name('orders');
