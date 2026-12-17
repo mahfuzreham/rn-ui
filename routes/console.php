@@ -59,3 +59,8 @@ Schedule::call(function (): void {
     }
 })->dailyAt('01:30')->name('billing-recurring-invoices')->withoutOverlapping();
 
+
+Schedule::call(function (): void {
+    \\App\\Services\\AffiliateCommissionService::releaseMatured();
+})->dailyAt('02:00')->name('affiliate-release-matured')->withoutOverlapping();
+
