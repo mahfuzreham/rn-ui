@@ -85,7 +85,7 @@ final class CustomerModulesController
     public function affiliate(Request $request): View
     {
         $customer=$this->customer($request);
-        $affiliate=DB::table('billing_affiliates')->where('customer_id',$customer->id)->first();
+        \\App\\Services\\AffiliateCommissionService::releaseMatured();\n        $affiliate=DB::table('billing_affiliates')->where('customer_id',$customer->id)->first();
         return view('customer.affiliate',['customer'=>$customer,'affiliate'=>$affiliate,'referrals'=>$affiliate?DB::table('billing_affiliate_referrals')->where('affiliate_id',$affiliate->id)->orderByDesc('id')->get():collect(),'commissions'=>$affiliate?DB::table('billing_affiliate_commissions')->where('affiliate_id',$affiliate->id)->orderByDesc('id')->get():collect(),'withdrawals'=>$affiliate?DB::table('billing_affiliate_withdrawals')->where('affiliate_id',$affiliate->id)->orderByDesc('id')->get():collect()]);
     }
 
@@ -103,7 +103,7 @@ final class CustomerModulesController
         $data=$request->validate(['amount'=>['required','numeric','min:1','max:10000000'],'payout_method'=>['required','in:bKash,Nagad,Bank,USDT'],'payout_details'=>['required','string','max:500']]);
         $affiliate=DB::table('billing_affiliates')->where('customer_id',$customer->id)->where('status','active')->first();
         abort_unless($affiliate,403,'Affiliate account is not active.');
-        $available=(float)DB::table('billing_affiliate_commissions')->where('affiliate_id',$affiliate->id)->where('status','available')->sum('amount');
+        $available=(float)DB::table('billing_affiliate_commissions')->where('affiliate_id',$affiliate->id)->where('status','available')->sum(DB::raw('amount - withdrawn_amount'));
         $pending=(float)DB::table('billing_affiliate_withdrawals')->where('affiliate_id',$affiliate->id)->whereIn('status',['pending','approved'])->sum('amount');
         abort_if((float)$data['amount']>$available-$pending,422,'Withdrawal exceeds your available commission.');
         DB::table('billing_affiliate_withdrawals')->insert(['affiliate_id'=>$affiliate->id,'amount'=>$data['amount'],'currency_code'=>$customer->currency_code?:'BDT','payout_method'=>$data['payout_method'],'payout_details_encrypted'=>Crypt::encryptString($data['payout_details']),'status'=>'pending','created_at'=>now(),'updated_at'=>now()]);
