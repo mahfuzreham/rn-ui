@@ -61,6 +61,6 @@ Schedule::call(function (): void {
 
 
 Schedule::call(function (): void {
-    \\App\\Services\\AffiliateCommissionService::releaseMatured();
+    \App\Services\AffiliateCommissionService::releaseMatured();
 })->dailyAt('02:00')->name('affiliate-release-matured')->withoutOverlapping();
 
