@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\CustomerModulesController;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,17 @@ Route::prefix('client')->name('customer.')->group(function (): void {
     Route::post('/register', [CustomerAuthController::class, 'store'])->middleware('throttle:3,1')->name('store');
     Route::get('/', [CustomerAuthController::class, 'dashboard'])->name('dashboard');
     Route::get('/catalog', [BillingController::class, 'catalog'])->name('catalog');
+    Route::get('/domains', [CustomerModulesController::class, 'domains'])->name('domains');
+    Route::get('/tickets', [CustomerModulesController::class, 'tickets'])->name('tickets');
+    Route::post('/tickets', [CustomerModulesController::class, 'createTicket'])->middleware('throttle:5,1')->name('tickets.store');
+    Route::get('/tickets/{ticket}', [CustomerModulesController::class, 'showTicket'])->whereNumber('ticket')->name('tickets.show');
+    Route::post('/tickets/{ticket}/reply', [CustomerModulesController::class, 'replyTicket'])->whereNumber('ticket')->middleware('throttle:10,1')->name('tickets.reply');
+    Route::get('/wallet', [CustomerModulesController::class, 'wallet'])->name('wallet');
+    Route::post('/wallet/deposits', [CustomerModulesController::class, 'deposit'])->middleware('throttle:5,1')->name('wallet.deposit');
+    Route::get('/affiliate', [CustomerModulesController::class, 'affiliate'])->name('affiliate');
+    Route::post('/affiliate/join', [CustomerModulesController::class, 'joinAffiliate'])->middleware('throttle:3,1')->name('affiliate.join');
+    Route::post('/affiliate/withdrawals', [CustomerModulesController::class, 'withdrawAffiliate'])->middleware('throttle:3,1')->name('affiliate.withdraw');
+
     Route::post('/domain-check', [BillingController::class, 'checkDomainAvailability'])->middleware('throttle:10,1')->name('domain-check');
     Route::post('/order/{product}', [BillingController::class, 'order'])->middleware('throttle:10,1')->name('order');
     Route::post('/invoices/{invoice}/bkash', [PaymentController::class, 'checkout'])->middleware('throttle:5,1')->name('payments.bkash');
