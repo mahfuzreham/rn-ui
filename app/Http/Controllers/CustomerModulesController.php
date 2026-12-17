@@ -85,7 +85,8 @@ final class CustomerModulesController
     public function affiliate(Request $request): View
     {
         $customer=$this->customer($request);
-        \\App\\Services\\AffiliateCommissionService::releaseMatured();\n        $affiliate=DB::table('billing_affiliates')->where('customer_id',$customer->id)->first();
+        \App\Services\AffiliateCommissionService::releaseMatured();
+        $affiliate=DB::table('billing_affiliates')->where('customer_id',$customer->id)->first();
         return view('customer.affiliate',['customer'=>$customer,'affiliate'=>$affiliate,'referrals'=>$affiliate?DB::table('billing_affiliate_referrals')->where('affiliate_id',$affiliate->id)->orderByDesc('id')->get():collect(),'commissions'=>$affiliate?DB::table('billing_affiliate_commissions')->where('affiliate_id',$affiliate->id)->orderByDesc('id')->get():collect(),'withdrawals'=>$affiliate?DB::table('billing_affiliate_withdrawals')->where('affiliate_id',$affiliate->id)->orderByDesc('id')->get():collect()]);
     }
 
