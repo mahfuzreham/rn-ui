@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use Illuminate\\Http\\Request;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Crypt;
-use Illuminate\\Support\\Str;
-use Illuminate\\View\\View;
+use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 final class CustomerModulesController
 {
