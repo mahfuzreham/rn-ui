@@ -66,19 +66,18 @@ final class CustomerModulesController
     public function wallet(Request $request): View
     {
         $customer=$this->customer($request);
-        $currency=$customer->currency_code ?: 'BDT';
-        $entries=DB::table('billing_credit_ledger')->where('customer_id',$customer->id)->where('currency_code',$currency)->orderByDesc('occurred_at')->orderByDesc('id')->limit(100)->get();
-        $balance=(float)DB::table('billing_credit_ledger')->where('customer_id',$customer->id)->where('currency_code',$currency)->sum('amount');
-        return view('customer.wallet',['customer'=>$customer,'currency'=>$currency,'balance'=>$balance,'entries'=>$entries,'deposits'=>DB::table('billing_wallet_deposit_requests')->where('customer_id',$customer->id)->orderByDesc('id')->get(),'invoices'=>DB::table('billing_invoices')->where('customer_id',$customer->id)->where('status','unpaid')->where('balance','>',0)->orderByDesc('id')->get()]);
+        $balances=DB::table('billing_credit_ledger')->where('customer_id',$customer->id)->select('currency_code',DB::raw('SUM(amount) as balance'))->groupBy('currency_code')->get();
+        $entries=DB::table('billing_credit_ledger')->where('customer_id',$customer->id)->orderByDesc('occurred_at')->orderByDesc('id')->limit(100)->get();
+        return view('customer.wallet',['customer'=>$customer,'balances'=>$balances,'entries'=>$entries,'deposits'=>DB::table('billing_wallet_deposit_requests')->where('customer_id',$customer->id)->orderByDesc('id')->get(),'invoices'=>DB::table('billing_invoices')->where('customer_id',$customer->id)->where('status','unpaid')->where('balance','>',0)->orderByDesc('id')->get()]);
     }
 
     public function deposit(Request $request): RedirectResponse
     {
         $customer=$this->customer($request);
-        $data=$request->validate(['amount'=>['required','numeric','min:10','max:10000000'],'gateway'=>['required','in:bKash,Nagad,Bank,USDT'],'transaction_reference'=>['required','string','max:190']]);
+        $data=$request->validate(['amount'=>['required','numeric','min:10','max:10000000'],'gateway'=>['required','in:bKash,Nagad,Bank,USDT'],'currency_code'=>['required','in:BDT,USD,EUR'],'transaction_reference'=>['required','string','max:190']]);
         $duplicate=DB::table('billing_wallet_deposit_requests')->where('transaction_reference',$data['transaction_reference'])->exists();
         abort_if($duplicate,422,'This transaction reference has already been submitted.');
-        DB::table('billing_wallet_deposit_requests')->insert(['customer_id'=>$customer->id,'amount'=>$data['amount'],'currency_code'=>$customer->currency_code?:'BDT','gateway'=>$data['gateway'],'transaction_reference'=>$data['transaction_reference'],'status'=>'pending','created_at'=>now(),'updated_at'=>now()]);
+        DB::table('billing_wallet_deposit_requests')->insert(['customer_id'=>$customer->id,'amount'=>$data['amount'],'currency_code'=>$data['currency_code'],'gateway'=>$data['gateway'],'transaction_reference'=>$data['transaction_reference'],'status'=>'pending','created_at'=>now(),'updated_at'=>now()]);
         return back()->with('status','Deposit request submitted. Wallet balance updates after admin verification.');
     }
 
@@ -130,12 +129,12 @@ final class CustomerModulesController
     public function withdrawAffiliate(Request $request): RedirectResponse
     {
         $customer=$this->customer($request);
-        $data=$request->validate(['amount'=>['required','numeric','min:1','max:10000000'],'payout_method'=>['required','in:bKash,Nagad,Bank,USDT'],'payout_details'=>['required','string','max:500']]);
+        $data=$request->validate(['amount'=>['required','numeric','min:1','max:10000000'],'payout_method'=>['required','in:bKash,Nagad,Bank,USDT'],'payout_details'=>['required','string','max:500'],'currency_code'=>['required','in:BDT,USD,EUR']]);
         DB::transaction(function()use($customer,$data):void {
             DB::table('billing_customers')->where('id',$customer->id)->lockForUpdate()->first();
             $affiliate=DB::table('billing_affiliates')->where('customer_id',$customer->id)->where('status','active')->lockForUpdate()->first();
             abort_unless($affiliate,403,'Affiliate account is not active.');
-            $currency=$customer->currency_code?:'BDT';
+            $currency=$data['currency_code'];
             $available=(float)DB::table('billing_affiliate_commissions')->where('affiliate_id',$affiliate->id)->where('currency_code',$currency)->where('status','available')->sum(DB::raw('amount - withdrawn_amount'));
             $pending=(float)DB::table('billing_affiliate_withdrawals')->where('affiliate_id',$affiliate->id)->where('currency_code',$currency)->whereIn('status',['pending','approved'])->sum('amount');
             abort_if((float)$data['amount']>$available-$pending+0.00000001,422,'Withdrawal exceeds your available commission.');
