@@ -32,6 +32,7 @@ Route::prefix('client')->name('customer.')->group(function (): void {
     Route::post('/tickets/{ticket}/reply', [CustomerModulesController::class, 'replyTicket'])->whereNumber('ticket')->middleware('throttle:10,1')->name('tickets.reply');
     Route::get('/wallet', [CustomerModulesController::class, 'wallet'])->name('wallet');
     Route::post('/wallet/deposits', [CustomerModulesController::class, 'deposit'])->middleware('throttle:5,1')->name('wallet.deposit');
+    Route::post('/wallet/invoices/{invoice}/pay', [CustomerModulesController::class, 'payInvoice'])->whereNumber('invoice')->middleware('throttle:5,1')->name('wallet.invoice.pay');
     Route::get('/affiliate', [CustomerModulesController::class, 'affiliate'])->name('affiliate');
     Route::post('/affiliate/join', [CustomerModulesController::class, 'joinAffiliate'])->middleware('throttle:3,1')->name('affiliate.join');
     Route::post('/affiliate/withdrawals', [CustomerModulesController::class, 'withdrawAffiliate'])->middleware('throttle:3,1')->name('affiliate.withdraw');
