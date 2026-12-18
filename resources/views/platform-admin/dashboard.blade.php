@@ -1,11 +1,19 @@
 @extends('platform-admin.layout')
 @section('title','Dashboard')
 @section('content')
-<h1>Standalone Billing Administration</h1><p>WHMCS-independent ResellNom platform control centre.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">
-@foreach($counts as $label=>$count)<section style="padding:18px;border:1px solid #ddd;border-radius:12px"><small>{{ ucfirst($label) }}</small><h2>{{ $count }}</h2></section>@endforeach
+<div class="rn-admin-dashboard-head">
+<div><span class="eyebrow">RESELLNOM OPERATIONS</span><h1>Control Center</h1><p>Monitor your billing platform, products and customer activity.</p></div>
+<span class="status-tag active">Platform workspace</span>
 </div>
-<h2>Installed modules</h2><table style="width:100%;text-align:left"><thead><tr><th>Name</th><th>Type</th><th>Version</th><th>Status</th></tr></thead><tbody>
-@forelse($modules as $module)<tr><td>{{ $module->name }}</td><td>{{ $module->type }}</td><td>{{ $module->version }}</td><td>{{ $module->status }}</td></tr>@empty<tr><td colspan="4">No modules registered yet.</td></tr>@endforelse
-</tbody></table>
+<div class="rn-admin-metrics">
+@foreach($counts as $label=>$count)
+<section class="stat-card"><div class="stat-top"><span>{{ ucfirst(str_replace('_',' ',$label)) }}</span><span class="stat-icon">{{ $loop->iteration }}</span></div><strong>{{ number_format((int)$count) }}</strong><small>Current records</small></section>
+@endforeach
+</div>
+<section class="panel rn-admin-modules">
+<div class="panel-heading"><div><h2>Installed modules</h2><p class="muted">Enabled platform capabilities</p></div><span class="status-tag">{{ $modules->count() }} modules</span></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Type</th><th>Version</th><th>Status</th></tr></thead><tbody>
+@forelse($modules as $module)<tr><td><strong>{{ $module->name }}</strong></td><td>{{ ucfirst($module->type) }}</td><td>{{ $module->version }}</td><td><span class="status-tag {{ strtolower($module->status)==='active'?'active':'' }}">{{ $module->status }}</span></td></tr>@empty<tr><td colspan="4">No modules registered yet.</td></tr>@endforelse
+</tbody></table></div>
+</section>
 @endsection
